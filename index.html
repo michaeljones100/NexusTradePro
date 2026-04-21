@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusTrade Pro — Institutional Crypto Trading Platform</title>
+<meta name="description" content="NexusTrade Pro is a professional-grade cryptocurrency trading platform. Trade BTC, ETH, SOL, XRP, LINK with real-time charts, portfolio tracking and secure wallet management.">
+<meta name="keywords" content="crypto trading, bitcoin trading, ethereum trading, chainlink trading, crypto portfolio, BTC GBP, ETH GBP, LINK GBP, SOL GBP, XRP GBP, institutional trading platform">
+<meta name="robots" content="index, follow">
+<meta name="author" content="NexusTrade Pro">
+<meta property="og:title" content="NexusTrade Pro — Institutional Crypto Trading">
+<meta property="og:description" content="Professional cryptocurrency trading platform with real-time charts, portfolio management and secure wallet.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="NexusTrade Pro">
+<meta name="twitter:description" content="Institutional-grade crypto trading platform">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg0:#060910;--bg1:#0a0f18;--bg2:#0f1623;--bg3:#151e2e;--border:#1a2538;--text:#c8d6e8;--muted:#4d6480;--accent:#2f7df7;--green:#3fb950;--red:#f85149;--amber:#e3b341;--mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--text);font-family:var(--sans);overflow-x:hidden}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(6,9,16,.92);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:0 6%;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-size:18px;font-weight:800;color:#fff;letter-spacing:-.03em}.nav-logo span{color:var(--accent)}
+.nav-links{display:flex;gap:28px;align-items:center}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:13px;font-family:var(--mono);transition:color .2s}.nav-links a:hover{color:var(--text)}
+.nav-cta{display:flex;gap:10px}
+.btn-outline{padding:7px 18px;border:1px solid var(--border);border-radius:6px;background:transparent;color:var(--text);font-family:var(--mono);font-size:12px;cursor:pointer;transition:all .2s}.btn-outline:hover{border-color:var(--accent);color:var(--accent)}
+.btn-primary{padding:7px 18px;border:none;border-radius:6px;background:var(--accent);color:#fff;font-family:var(--mono);font-size:12px;cursor:pointer;font-weight:500;transition:all .2s}.btn-primary:hover{background:#4a8ff8}
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 6% 60px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-200px;left:50%;transform:translateX(-50%);width:800px;height:800px;background:radial-gradient(ellipse,rgba(47,125,247,.08) 0%,transparent 70%);pointer-events:none}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border:1px solid rgba(47,125,247,.25);border-radius:20px;font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:28px}
+.hero-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+h1{font-size:clamp(38px,6vw,72px);font-weight:800;line-height:1.08;letter-spacing:-.03em;color:#fff;margin-bottom:22px}
+h1 span{color:var(--accent)}
+.hero-sub{font-size:clamp(14px,1.8vw,18px);color:var(--muted);max-width:560px;line-height:1.7;margin-bottom:36px;font-family:var(--mono);font-weight:300}
+.hero-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:60px}
+.hero-btn-main{padding:13px 32px;background:var(--accent);border:none;border-radius:8px;color:#fff;font-family:var(--mono);font-size:13px;font-weight:600;cursor:pointer;transition:all .2s}.hero-btn-main:hover{background:#4a8ff8;transform:translateY(-1px)}
+.hero-btn-sec{padding:13px 32px;background:transparent;border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--mono);font-size:13px;cursor:pointer;transition:all .2s}.hero-btn-sec:hover{border-color:var(--text)}
+.ticker-strip{width:100%;background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:14px 20px;display:flex;justify-content:space-around;align-items:center;max-width:1000px;margin:0 auto 70px;gap:10px}
+.tick-item{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:90px}
+.tick-sym{font-size:10px;color:var(--muted);font-family:var(--mono)}
+.tick-price{font-size:15px;font-weight:600;color:#fff}
+.tick-chg{font-size:10px;font-family:var(--mono)}
+.tick-live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px;animation:pulse 2s infinite}
+.up{color:var(--green)}.dn{color:var(--red)}
+.stats-row{display:flex;gap:0;border:1px solid var(--border);border-radius:10px;overflow:hidden;max-width:700px;margin:0 auto;background:var(--bg1)}
+.stat-box{flex:1;padding:20px;text-align:center;border-right:1px solid var(--border)}
+.stat-box:last-child{border-right:none}
+.stat-num{font-size:28px;font-weight:800;color:#fff;font-family:var(--sans)}
+.stat-lbl{font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:4px;text-transform:uppercase;letter-spacing:.08em}
+.section{padding:80px 6%}
+.section-tag{font-family:var(--mono);font-size:10px;color:var(--accent);text-transform:uppercase;letter-spacing:.15em;margin-bottom:12px}
+.section-title{font-size:clamp(28px,4vw,44px);font-weight:800;color:#fff;letter-spacing:-.02em;margin-bottom:16px}
+.section-sub{font-size:14px;color:var(--muted);font-family:var(--mono);max-width:480px;line-height:1.7}
+.features-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px}
+.feat-card{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:24px;transition:border-color .2s,transform .2s}
+.feat-card:hover{border-color:rgba(47,125,247,.4);transform:translateY(-2px)}
+.feat-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:14px}
+.feat-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:8px}
+.feat-desc{font-size:12px;color:var(--muted);font-family:var(--mono);line-height:1.7}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:50px;position:relative}
+.steps::before{content:'';position:absolute;top:28px;left:16.5%;right:16.5%;height:1px;background:linear-gradient(90deg,var(--border),var(--accent),var(--border))}
+.step{text-align:center;padding:0 20px}
+.step-num{width:56px;height:56px;border-radius:50%;background:var(--bg2);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:20px;font-weight:800;color:var(--accent);font-family:var(--mono)}
+.step-title{font-size:15px;font-weight:700;color:#fff;margin-bottom:8px}
+.step-desc{font-size:12px;color:var(--muted);font-family:var(--mono);line-height:1.7}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:50px}
+.plan{background:var(--bg1);border:1px solid var(--border);border-radius:12px;padding:28px;position:relative}
+.plan.featured{border-color:var(--accent);background:linear-gradient(135deg,rgba(47,125,247,.06),var(--bg1))}
+.plan-badge{position:absolute;top:-11px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;font-family:var(--mono);font-size:10px;padding:3px 14px;border-radius:10px;font-weight:600}
+.plan-name{font-size:13px;font-family:var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
+.plan-price{font-size:36px;font-weight:800;color:#fff;margin-bottom:4px}
+.plan-price span{font-size:14px;color:var(--muted);font-weight:400}
+.plan-sub{font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:20px}
+.plan-features{list-style:none;margin-bottom:24px}
+.plan-features li{font-size:12px;color:var(--text);font-family:var(--mono);padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.plan-features li::before{content:'✓';color:var(--green);font-weight:600}
+.plan-btn{width:100%;padding:10px;border-radius:7px;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.plan-btn.outline{background:transparent;border:1px solid var(--border);color:var(--text)}.plan-btn.outline:hover{border-color:var(--accent);color:var(--accent)}
+.plan-btn.filled{background:var(--accent);border:none;color:#fff}.plan-btn.filled:hover{background:#4a8ff8}
+footer{background:var(--bg1);border-top:1px solid var(--border);padding:40px 6%;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:30px}
+.foot-brand .logo{font-size:16px;font-weight:800;color:#fff;margin-bottom:10px}.foot-brand .logo span{color:var(--accent)}
+.foot-brand p{font-size:11px;color:var(--muted);font-family:var(--mono);line-height:1.7;max-width:220px}
+.foot-col h4{font-size:11px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--muted);margin-bottom:12px}
+.foot-col a{display:block;font-size:12px;color:var(--muted);font-family:var(--mono);text-decoration:none;padding:3px 0;transition:color .2s}.foot-col a:hover{color:var(--text)}
+.foot-bottom{background:var(--bg0);border-top:1px solid var(--border);padding:16px 6%;display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-family:var(--mono)}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:200;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:32px;width:100%;max-width:420px;position:relative}
+.modal-close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;line-height:1}.modal-close:hover{color:var(--text)}
+.modal-logo{font-family:var(--sans);font-size:20px;font-weight:800;color:#fff;text-align:center;margin-bottom:4px}.modal-logo span{color:var(--accent)}
+.modal-sub{font-size:11px;color:var(--muted);font-family:var(--mono);text-align:center;margin-bottom:24px}
+.modal-tabs{display:flex;margin-bottom:20px;border:1px solid var(--border);border-radius:7px;overflow:hidden}
+.modal-tab{flex:1;padding:8px;text-align:center;font-size:12px;font-family:var(--mono);cursor:pointer;background:var(--bg3);color:var(--muted);border:none;transition:all .2s}
+.modal-tab.active{background:var(--accent);color:#fff}
+.mfield{margin-bottom:14px}
+.mfield label{display:block;font-size:10px;color:var(--muted);font-family:var(--mono);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.mfield input{width:100%;background:var(--bg0);border:1px solid var(--border);border-radius:6px;padding:10px 12px;color:var(--text);font-family:var(--mono);font-size:12px}
+.mfield input:focus{outline:none;border-color:var(--accent)}
+.mfield input::placeholder{color:var(--muted)}
+.m-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.modal-submit{width:100%;padding:11px;background:var(--accent);border:none;border-radius:7px;color:#fff;font-family:var(--mono);font-size:13px;font-weight:600;cursor:pointer;margin-top:6px;transition:all .2s}
+.modal-submit:hover{background:#4a8ff8}
+.modal-err{font-size:11px;color:var(--red);font-family:var(--mono);text-align:center;min-height:16px;margin-top:8px}
+.modal-ok{font-size:11px;color:var(--green);font-family:var(--mono);text-align:center;min-height:16px;margin-top:8px}
+.terms-check{display:flex;align-items:flex-start;gap:8px;font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:12px}
+.terms-check input{margin-top:2px;flex-shrink:0}
+.terms-check a{color:var(--accent)}
+.disclaimer{background:rgba(227,179,65,.05);border:1px solid rgba(227,179,65,.15);border-radius:8px;padding:14px;margin:40px 6%;font-size:11px;color:var(--muted);font-family:var(--mono);line-height:1.7}
+.disclaimer strong{color:var(--amber)}
+.price-status{font-size:10px;color:var(--muted);font-family:var(--mono);text-align:center;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:5px}
+@media(max-width:768px){.features-grid,.plans,.steps{grid-template-columns:1fr}.steps::before{display:none}footer{grid-template-columns:1fr 1fr}.nav-links{display:none}.ticker-strip{overflow-x:auto;gap:16px;justify-content:flex-start}}
+</style>
+</head>
+<body>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="auth-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-logo">Nexus<span>Trade</span> Pro</div>
+    <div class="modal-sub">Institutional-grade crypto trading</div>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tab-register" onclick="switchTab('register')">Create account</button>
+      <button class="modal-tab" id="tab-login" onclick="switchTab('login')">Sign in</button>
+    </div>
+    <div id="panel-register">
+      <div class="m-row">
+        <div class="mfield"><label>First name</label><input type="text" id="r-first" placeholder="James"></div>
+        <div class="mfield"><label>Last name</label><input type="text" id="r-last" placeholder="Davidson"></div>
+      </div>
+      <div class="mfield"><label>Email address</label><input type="email" id="r-email" placeholder="you@email.com"></div>
+      <div class="mfield"><label>Password</label><input type="password" id="r-pass" placeholder="Min. 8 characters"></div>
+      <div class="mfield"><label>Confirm password</label><input type="password" id="r-pass2" placeholder="Repeat password"></div>
+      <div class="terms-check"><input type="checkbox" id="r-terms"><label for="r-terms">I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label></div>
+      <button class="modal-submit" onclick="doRegister()">Create free account</button>
+      <div class="modal-err" id="r-err"></div>
+      <div class="modal-ok" id="r-ok"></div>
+    </div>
+    <div id="panel-login" style="display:none">
+      <div class="mfield"><label>Email address</label><input type="email" id="l-email" placeholder="you@email.com"></div>
+      <div class="mfield"><label>Password</label><input type="password" id="l-pass" placeholder="Your password"></div>
+      <button class="modal-submit" onclick="doLogin()">Sign in</button>
+      <div class="modal-err" id="l-err"></div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <div class="nav-logo">Nexus<span>Trade</span> Pro</div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#markets">Markets</a>
+  </div>
+  <div class="nav-cta">
+    <button class="btn-outline" onclick="openModal('login')">Sign in</button>
+    <button class="btn-primary" onclick="openModal('register')">Get started free</button>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-tag"><div class="hero-dot"></div>Live markets · Real-time prices</div>
+  <h1>Trade crypto like<br>an <span>institution</span></h1>
+  <p class="hero-sub">Professional-grade trading terminal with real-time charts, deep order books, portfolio analytics and institutional-level security.</p>
+  <div class="hero-btns">
+    <button class="hero-btn-main" onclick="openModal('register')">Start trading free →</button>
+    <button class="hero-btn-sec" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">See features</button>
+  </div>
+
+  <div class="price-status" id="price-status">
+    <span class="tick-live-dot"></span><span>Fetching live prices…</span>
+  </div>
+
+  <div class="ticker-strip" id="ticker-strip">
+    <div class="tick-item">
+      <div class="tick-sym">BTC/GBP</div>
+      <div class="tick-price" id="th-btc">—</div>
+      <div class="tick-chg" id="th-btc-chg">—</div>
+    </div>
+    <div class="tick-item">
+      <div class="tick-sym">ETH/GBP</div>
+      <div class="tick-price" id="th-eth">—</div>
+      <div class="tick-chg" id="th-eth-chg">—</div>
+    </div>
+    <div class="tick-item">
+      <div class="tick-sym">SOL/GBP</div>
+      <div class="tick-price" id="th-sol">—</div>
+      <div class="tick-chg" id="th-sol-chg">—</div>
+    </div>
+    <div class="tick-item">
+      <div class="tick-sym">XRP/GBP</div>
+      <div class="tick-price" id="th-xrp">—</div>
+      <div class="tick-chg" id="th-xrp-chg">—</div>
+    </div>
+    <div class="tick-item">
+      <div class="tick-sym">LINK/GBP</div>
+      <div class="tick-price" id="th-link">—</div>
+      <div class="tick-chg" id="th-link-chg">—</div>
+    </div>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num">£2.4B+</div><div class="stat-lbl">Volume traded</div></div>
+    <div class="stat-box"><div class="stat-num">148K+</div><div class="stat-lbl">Active traders</div></div>
+    <div class="stat-box"><div class="stat-num">99.98%</div><div class="stat-lbl">Uptime</div></div>
+    <div class="stat-box"><div class="stat-num">0.10%</div><div class="stat-lbl">Trading fee</div></div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div style="text-align:center">
+    <div class="section-tag">Platform features</div>
+    <div class="section-title">Everything you need<br>to trade professionally</div>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card"><div class="feat-icon" style="background:rgba(47,125,247,.1)">📈</div><div class="feat-title">Advanced charting</div><div class="feat-desc">Real-time price charts with multiple timeframes, technical indicators and drawing tools.</div></div>
+    <div class="feat-card"><div class="feat-icon" style="background:rgba(63,185,80,.1)">⚡</div><div class="feat-title">Instant execution</div><div class="feat-desc">Market, limit, stop and OCO orders with sub-millisecond execution and live order book depth.</div></div>
+    <div class="feat-card"><div class="feat-icon" style="background:rgba(163,113,247,.1)">📊</div><div class="feat-title">Portfolio analytics</div><div class="feat-desc">Track your holdings, P&L, asset allocation, equity curve and Sharpe ratio in one dashboard.</div></div>
+    <div class="feat-card"><div class="feat-icon" style="background:rgba(227,179,65,.1)">🔐</div><div class="feat-title">Secure wallet</div><div class="feat-desc">Send and receive BTC, ETH, SOL, XRP and LINK with address validation and withdrawal whitelisting.</div></div>
+    <div class="feat-card"><div class="feat-icon" style="background:rgba(248,81,73,.1)">🔔</div><div class="feat-title">Price alerts</div><div class="feat-desc">Set unlimited price alerts across any pair. Get notified the moment your target is hit.</div></div>
+    <div class="feat-card"><div class="feat-icon" style="background:rgba(47,125,247,.1)">🛡️</div><div class="feat-title">Institutional security</div><div class="feat-desc">Two-factor authentication, KYC verification, session controls and API key management.</div></div>
+  </div>
+</section>
+
+<section class="section" id="how" style="background:var(--bg1);border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+  <div style="text-align:center">
+    <div class="section-tag">Getting started</div>
+    <div class="section-title">Up and trading in<br>three steps</div>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num">1</div><div class="step-title">Create your account</div><div class="step-desc">Register free in under 60 seconds. No credit card required to get started.</div></div>
+    <div class="step"><div class="step-num">2</div><div class="step-title">Complete verification</div><div class="step-desc">Verify your identity to unlock full trading access, higher limits and withdrawals.</div></div>
+    <div class="step"><div class="step-num">3</div><div class="step-title">Fund & trade</div><div class="step-desc">Deposit crypto or fiat and access the full trading terminal instantly.</div></div>
+  </div>
+</section>
+
+<section class="section" id="pricing">
+  <div style="text-align:center">
+    <div class="section-tag">Plans &amp; pricing</div>
+    <div class="section-title">Transparent, simple pricing</div>
+  </div>
+  <div class="plans">
+    <div class="plan">
+      <div class="plan-name">Starter</div>
+      <div class="plan-price">Free<span></span></div>
+      <div class="plan-sub">No credit card required</div>
+      <ul class="plan-features">
+        <li>Up to £10,000 monthly volume</li>
+        <li>Real-time charts &amp; order book</li>
+        <li>Basic portfolio tracking</li>
+        <li>Wallet send &amp; receive</li>
+        <li>5 active price alerts</li>
+      </ul>
+      <button class="plan-btn outline" onclick="openModal('register')">Get started free</button>
+    </div>
+    <div class="plan featured">
+      <div class="plan-badge">Most popular</div>
+      <div class="plan-name">Professional</div>
+      <div class="plan-price">£29<span>/month</span></div>
+      <div class="plan-sub">Billed monthly · cancel anytime</div>
+      <ul class="plan-features">
+        <li>Unlimited trading volume</li>
+        <li>Advanced charting tools</li>
+        <li>Full portfolio analytics</li>
+        <li>API access &amp; key management</li>
+        <li>Unlimited price alerts</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="plan-btn filled" onclick="openModal('register')">Start Pro free trial</button>
+    </div>
+    <div class="plan">
+      <div class="plan-name">Institutional</div>
+      <div class="plan-price">Custom<span></span></div>
+      <div class="plan-sub">For funds &amp; high-volume traders</div>
+      <ul class="plan-features">
+        <li>Custom fee tiers from 0.01%</li>
+        <li>Dedicated account manager</li>
+        <li>White-label options</li>
+        <li>FIX API integration</li>
+        <li>Bespoke reporting &amp; analytics</li>
+        <li>SLA uptime guarantee</li>
+      </ul>
+      <button class="plan-btn outline" onclick="openModal('register')">Contact sales</button>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="markets" style="background:var(--bg1);border-top:1px solid var(--border)">
+  <div style="text-align:center;margin-bottom:40px">
+    <div class="section-tag">Markets</div>
+    <div class="section-title">Supported assets</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;max-width:860px;margin:0 auto">
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center">
+      <div style="font-family:var(--sans);font-size:22px;font-weight:800;color:#2f81f7;margin-bottom:4px">BTC</div>
+      <div style="font-size:10px;color:var(--muted);font-family:var(--mono)">Bitcoin</div>
+      <div style="font-size:13px;font-weight:600;margin-top:8px" id="mkt-btc">—</div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center">
+      <div style="font-family:var(--sans);font-size:22px;font-weight:800;color:#a371f7;margin-bottom:4px">ETH</div>
+      <div style="font-size:10px;color:var(--muted);font-family:var(--mono)">Ethereum</div>
+      <div style="font-size:13px;font-weight:600;margin-top:8px" id="mkt-eth">—</div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center">
+      <div style="font-family:var(--sans);font-size:22px;font-weight:800;color:#3fb950;margin-bottom:4px">SOL</div>
+      <div style="font-size:10px;color:var(--muted);font-family:var(--mono)">Solana</div>
+      <div style="font-size:13px;font-weight:600;margin-top:8px" id="mkt-sol">—</div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center">
+      <div style="font-family:var(--sans);font-size:22px;font-weight:800;color:#e3b341;margin-bottom:4px">XRP</div>
+      <div style="font-size:10px;color:var(--muted);font-family:var(--mono)">Ripple</div>
+      <div style="font-size:13px;font-weight:600;margin-top:8px" id="mkt-xrp">—</div>
+    </div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:16px;text-align:center">
+      <div style="font-family:var(--sans);font-size:22px;font-weight:800;color:#2f7df7;margin-bottom:4px">LINK</div>
+      <div style="font-size:10px;color:var(--muted);font-family:var(--mono)">Chainlink</div>
+      <div style="font-size:13px;font-weight:600;margin-top:8px" id="mkt-link">—</div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:40px"><button class="hero-btn-main" onclick="openModal('register')">Open free account →</button></div>
+</section>
+
+<div class="disclaimer">
+  <strong>Risk disclaimer:</strong> Cryptocurrency trading involves substantial risk of loss. Past performance is not indicative of future results. NexusTrade Pro does not provide financial advice. Only trade with funds you can afford to lose. This platform is for demonstration and educational purposes. Prices sourced from CoinGecko.
+</div>
+
+<footer>
+  <div class="foot-brand">
+    <div class="logo">Nexus<span>Trade</span> Pro</div>
+    <p>Institutional-grade crypto trading for serious traders.</p>
+  </div>
+  <div class="foot-col"><h4>Platform</h4><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#markets">Markets</a><a href="app.html">Trading terminal</a></div>
+  <div class="foot-col"><h4>Company</h4><a href="#">About us</a><a href="#">Careers</a><a href="#">Blog</a><a href="#">Press</a></div>
+  <div class="foot-col"><h4>Legal</h4><a href="#">Terms of service</a><a href="#">Privacy policy</a><a href="#">Cookie policy</a><a href="#">Risk disclosure</a></div>
+</footer>
+<div class="foot-bottom">
+  <span>© 2026 NexusTrade Pro. All rights reserved.</span>
+  <span>Demonstration platform · Prices via CoinGecko · Not financial advice</span>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// LIVE PRICES — CoinGecko Free API
+// ════════════════════════════════════════════
+const COINS = {
+  bitcoin: 'btc',
+  ethereum: 'eth',
+  solana: 'sol',
+  ripple: 'xrp',
+  chainlink: 'link'
+};
+
+const liveData = {
+  btc:{price:0,change:0},
+  eth:{price:0,change:0},
+  sol:{price:0,change:0},
+  xrp:{price:0,change:0},
+  link:{price:0,change:0}
+};
+
+function fmtPrice(sym, v) {
+  if(!v) return '—';
+  if(v < 1) return '£' + v.toFixed(4);
+  return '£' + v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+
+function updateTickerUI() {
+  Object.entries(liveData).forEach(([sym, d]) => {
+    const cls = d.change >= 0 ? 'up' : 'dn';
+    const chgStr = (d.change >= 0 ? '+' : '') + d.change.toFixed(2) + '%';
+    const priceEl = document.getElementById('th-' + sym);
+    const chgEl = document.getElementById('th-' + sym + '-chg');
+    const mktEl = document.getElementById('mkt-' + sym);
+    if(priceEl){ priceEl.textContent = fmtPrice(sym, d.price); priceEl.className = 'tick-price ' + cls; }
+    if(chgEl){ chgEl.textContent = chgStr; chgEl.className = 'tick-chg ' + cls; }
+    if(mktEl){ mktEl.textContent = fmtPrice(sym, d.price); mktEl.className = cls; }
+  });
+}
+
+async function fetchLivePrices() {
+  const ids = Object.keys(COINS).join(',');
+  try {
+    const res = await fetch(
+      `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=gbp&include_24hr_change=true`,
+      { headers: { 'Accept': 'application/json' } }
+    );
+    if(!res.ok) throw new Error('API error');
+    const data = await res.json();
+    Object.entries(COINS).forEach(([id, sym]) => {
+      if(data[id]) {
+        liveData[sym].price = data[id].gbp || 0;
+        liveData[sym].change = data[id].gbp_24h_change || 0;
+      }
+    });
+    updateTickerUI();
+    const statusEl = document.getElementById('price-status');
+    if(statusEl) {
+      const t = new Date().toLocaleTimeString('en-GB');
+      statusEl.innerHTML = `<span class="tick-live-dot"></span><span>Live prices · Updated ${t} · via CoinGecko</span>`;
+    }
+  } catch(err) {
+    const statusEl = document.getElementById('price-status');
+    if(statusEl) statusEl.innerHTML = `<span style="color:var(--amber)">⚠ Using cached prices — retrying…</span>`;
+    // retry after 10s on failure
+    setTimeout(fetchLivePrices, 10000);
+  }
+}
+
+// Fetch immediately, then every 30 seconds
+fetchLivePrices();
+setInterval(fetchLivePrices, 30000);
+
+// ════════════════════════════════════════════
+// AUTH MODAL
+// ════════════════════════════════════════════
+function openModal(tab){
+  document.getElementById('auth-modal').classList.add('open');
+  switchTab(tab||'register');
+}
+function closeModal(){ document.getElementById('auth-modal').classList.remove('open'); }
+document.getElementById('auth-modal').addEventListener('click',function(e){ if(e.target===this) closeModal(); });
+
+function switchTab(t){
+  document.getElementById('panel-register').style.display=t==='register'?'block':'none';
+  document.getElementById('panel-login').style.display=t==='login'?'block':'none';
+  document.getElementById('tab-register').className='modal-tab'+(t==='register'?' active':'');
+  document.getElementById('tab-login').className='modal-tab'+(t==='login'?' active':'');
+}
+
+// ════════════════════════════════════════════
+// USER STORE (localStorage — saves on their device)
+// ════════════════════════════════════════════
+function getUsers(){ try{return JSON.parse(localStorage.getItem('nxt_users')||'[]');}catch{return[];} }
+function saveUsers(u){ localStorage.setItem('nxt_users',JSON.stringify(u)); }
+function setSession(u){ localStorage.setItem('nxt_session',JSON.stringify(u)); }
+function getSession(){ try{return JSON.parse(localStorage.getItem('nxt_session'));}catch{return null;} }
+
+function doRegister(){
+  const first=document.getElementById('r-first').value.trim();
+  const last=document.getElementById('r-last').value.trim();
+  const email=document.getElementById('r-email').value.trim().toLowerCase();
+  const pass=document.getElementById('r-pass').value;
+  const pass2=document.getElementById('r-pass2').value;
+  const terms=document.getElementById('r-terms').checked;
+  const err=document.getElementById('r-err');
+  const ok=document.getElementById('r-ok');
+  err.textContent=''; ok.textContent='';
+  if(!first||!last){err.textContent='Please enter your full name.';return;}
+  if(!email||!/^[^@]+@[^@]+\.[^@]+$/.test(email)){err.textContent='Please enter a valid email.';return;}
+  if(pass.length<8){err.textContent='Password must be at least 8 characters.';return;}
+  if(pass!==pass2){err.textContent='Passwords do not match.';return;}
+  if(!terms){err.textContent='Please accept the terms of service.';return;}
+  const users=getUsers();
+  if(users.find(u=>u.email===email)){err.textContent='An account with this email already exists.';return;}
+  const user={
+    id:'NXT-'+Math.random().toString(36).slice(2,8).toUpperCase(),
+    firstName:first,lastName:last,email,pass,
+    joined:new Date().toLocaleDateString('en-GB',{month:'long',year:'numeric'}),
+    balances:{BTC:0,ETH:0,SOL:0,XRP:0,LINK:0,GBP:0},
+    walletAddrs:[]
+  };
+  users.push(user); saveUsers(users); setSession(user);
+  ok.textContent='Account created! Redirecting to your dashboard…';
+  setTimeout(()=>{ window.location.href='app.html'; },1400);
+}
+
+function doLogin(){
+  const email=document.getElementById('l-email').value.trim().toLowerCase();
+  const pass=document.getElementById('l-pass').value;
+  const err=document.getElementById('l-err');
+  err.textContent='';
+  if(!email||!pass){err.textContent='Please enter your email and password.';return;}
+  const users=getUsers();
+  const user=users.find(u=>u.email===email&&u.pass===pass);
+  if(!user){err.textContent='Incorrect email or password.';return;}
+  setSession(user);
+  window.location.href='app.html';
+}
+
+// Redirect if already logged in
+if(getSession()) document.querySelector('.nav-cta').innerHTML=`<button class="btn-primary" onclick="window.location.href='app.html'">Go to dashboard →</button>`;
+</script>
+</body>
+</html>

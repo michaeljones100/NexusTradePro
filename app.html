@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NexusTrade Pro — Dashboard</title>
+<meta name="robots" content="noindex">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg0:#060910;--bg1:#0a0f18;--bg2:#0f1623;--bg3:#151e2e;--bg4:#1a2538;--border:#1a2538;--border2:#202f45;--text:#c8d6e8;--muted:#4d6480;--accent:#2f7df7;--accent2:#1f6feb;--green:#3fb950;--green2:#238636;--red:#f85149;--red2:#da3633;--amber:#e3b341;--purple:#a371f7;--mono:'JetBrains Mono',monospace;--sans:'Syne',sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg0);color:var(--text);font-family:var(--mono);font-size:12px;overflow:hidden}
+.shell{display:grid;grid-template-rows:48px 38px 1fr;height:100vh}
+.topbar{background:var(--bg1);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;gap:0;z-index:100}
+.logo{font-family:var(--sans);font-size:15px;font-weight:800;color:#fff;letter-spacing:-.03em;padding-right:14px;border-right:1px solid var(--border);margin-right:12px;white-space:nowrap}.logo span{color:var(--accent)}
+.pair-ticker{display:flex;align-items:center;gap:9px;padding:0 11px;border-right:1px solid var(--border);cursor:pointer;height:48px;transition:background .15s}.pair-ticker:hover,.pair-ticker.active{background:var(--bg2)}
+.pair-ticker .sym{font-family:var(--sans);font-weight:700;font-size:11px;color:#fff}
+.pair-ticker .pr{font-size:12px;font-weight:500}.pair-ticker .chg{font-size:9px}
+.up{color:var(--green)}.dn{color:var(--red)}
+.spacer{flex:1}
+.top-stat{display:flex;flex-direction:column;padding:0 12px;border-right:1px solid var(--border);height:48px;justify-content:center;gap:1px}
+.top-stat .lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.top-stat .val{font-size:12px;font-weight:500}
+.nav-btns{display:flex;height:48px}
+.nav-btn{padding:0 12px;border:none;background:transparent;color:var(--muted);font-family:var(--mono);font-size:11px;cursor:pointer;height:48px;border-bottom:2px solid transparent;transition:all .15s}.nav-btn:hover{color:var(--text);background:var(--bg2)}.nav-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#1f6feb,#2f7df7);border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:11px;font-family:var(--sans);font-weight:700;color:#fff;margin-left:10px;cursor:pointer;flex-shrink:0}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite;flex-shrink:0}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.bal-strip{background:var(--bg0);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 14px;overflow:hidden}
+.bal-cell{display:flex;align-items:center;gap:7px;padding:0 14px;border-right:1px solid var(--border);height:38px;font-size:11px;flex-shrink:0}
+.bc-coin{font-family:var(--sans);font-weight:700;font-size:10px}
+.bc-qty{font-weight:500;font-family:var(--mono)}
+.bc-gbp{color:var(--muted);font-size:9px}
+.acct-info{margin-left:auto;display:flex;align-items:center;gap:12px;padding-left:14px}
+.acct-badge{padding:2px 9px;border-radius:9px;font-size:10px;font-weight:600;letter-spacing:.04em}
+.acct-badge.inactive{background:rgba(248,81,73,.1);color:var(--red);border:1px solid rgba(248,81,73,.2)}
+.acct-badge.active{background:rgba(63,185,80,.1);color:var(--green);border:1px solid rgba(63,185,80,.2)}
+.main{display:grid;grid-template-columns:185px 1fr 250px;overflow:hidden}
+.sidebar{background:var(--bg1);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow:hidden}
+.center{display:flex;flex-direction:column;overflow:hidden}
+.right-panel{background:var(--bg1);border-left:1px solid var(--border);overflow-y:auto}
+.sb-sect{border-bottom:1px solid var(--border)}
+.s-title{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;padding:7px 12px 3px}
+.wl-row{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;cursor:pointer;transition:background .1s;border-left:2px solid transparent}.wl-row:hover{background:var(--bg2)}.wl-row.active{background:var(--bg2);border-left-color:var(--accent)}
+.wl-sym{font-family:var(--sans);font-weight:700;font-size:11px;color:#fff}
+.wl-name{font-size:9px;color:var(--muted);margin-top:1px}
+.wl-pr{text-align:right;font-size:11px;font-weight:500}.wl-chg{font-size:9px;text-align:right}
+.alert-row{padding:5px 12px;border-bottom:1px solid var(--border);font-size:10px;display:flex;justify-content:space-between;align-items:center}
+.alert-row .del{color:var(--muted);cursor:pointer;font-size:13px}.alert-row .del:hover{color:var(--red)}
+.add-alert{display:flex;gap:3px;padding:6px}
+.aa{background:var(--bg2);border:1px solid var(--border2);border-radius:4px;color:var(--text);font-family:var(--mono);font-size:10px;padding:3px 5px}
+.chart-header{background:var(--bg1);border-bottom:1px solid var(--border);padding:7px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.pair-label{font-family:var(--sans);font-size:15px;font-weight:800;color:#fff}
+.cur-price{font-size:20px;font-weight:500;margin-left:4px}
+.price-chg-badge{padding:2px 7px;border-radius:4px;font-size:10px;font-weight:500}.price-chg-badge.up{background:rgba(63,185,80,.15);color:var(--green)}.price-chg-badge.dn{background:rgba(248,81,73,.15);color:var(--red)}
+.ohlc-strip{display:flex;gap:12px;margin-left:8px}
+.ohlc-item{font-size:10px;color:var(--muted)}.ohlc-item span{color:var(--text);margin-left:2px}
+.tf-bar{display:flex;gap:2px;margin-left:auto}
+.tf-btn{padding:3px 7px;border:none;background:transparent;color:var(--muted);font-family:var(--mono);font-size:10px;cursor:pointer;border-radius:3px}.tf-btn.active,.tf-btn:hover{background:var(--bg3);color:var(--text)}
+.chart-wrap{flex:1;position:relative;min-height:0;padding:6px}
+.bottom-bar{background:var(--bg1);border-top:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.bottom-tabs{display:flex;border-bottom:1px solid var(--border)}
+.btab{padding:6px 12px;font-size:10px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;background:none;border-top:none;border-left:none;border-right:none;font-family:var(--mono)}.btab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.btab-content{display:none;max-height:140px;overflow-y:auto}.btab-content.active{display:block}
+.dt{width:100%;border-collapse:collapse;font-size:11px}.dt th{color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.07em;padding:4px 10px;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg1)}.dt td{padding:4px 10px;border-bottom:1px solid var(--border);vertical-align:middle}.dt tr:hover td{background:var(--bg2)}
+.sb2{padding:2px 5px;border-radius:3px;font-size:9px;font-weight:600}.sb2.buy{background:rgba(35,134,54,.2);color:var(--green)}.sb2.sell{background:rgba(218,54,51,.2);color:var(--red)}
+.stb{padding:2px 5px;border-radius:3px;font-size:9px}.stb.filled{background:rgba(63,185,80,.1);color:var(--green)}.stb.open{background:rgba(47,125,247,.1);color:var(--accent)}.stb.pending{background:rgba(227,179,65,.1);color:var(--amber)}
+.cbtn{color:var(--muted);font-size:9px;cursor:pointer;padding:1px 5px;border:1px solid var(--border2);border-radius:3px;background:none;font-family:var(--mono)}.cbtn:hover{color:var(--red);border-color:var(--red2)}
+.page{display:none;flex:1;overflow:hidden}.page.active{display:flex}
+.rp-sec{border-bottom:1px solid var(--border);padding:10px 11px}
+.rp-title{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}
+.order-tabs{display:flex;margin-bottom:8px;border-radius:5px;overflow:hidden;border:1px solid var(--border2)}
+.otab{flex:1;padding:6px;text-align:center;font-size:11px;font-weight:500;cursor:pointer;background:var(--bg2);color:var(--muted);border:none;font-family:var(--mono);transition:all .15s}.otab.buy.active{background:var(--green2);color:#fff}.otab.sell.active{background:var(--red2);color:#fff}
+.type-tabs{display:flex;margin-bottom:7px}
+.ttab{flex:1;padding:3px;text-align:center;font-size:10px;cursor:pointer;color:var(--muted);border-bottom:1px solid var(--border);background:none;font-family:var(--mono);border-top:none;border-left:none;border-right:none}.ttab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.form-row{margin-bottom:7px}.form-row label{display:block;font-size:9px;color:var(--muted);margin-bottom:3px;text-transform:uppercase;letter-spacing:.06em}
+.form-inp{width:100%;background:var(--bg0);border:1px solid var(--border2);border-radius:4px;padding:6px 7px;color:var(--text);font-family:var(--mono);font-size:11px}.form-inp:focus{outline:none;border-color:var(--accent)}
+.form-inp.valid{border-color:var(--green2)}.form-inp.invalid{border-color:var(--red2)}
+.inp-s{position:relative}.inp-s .form-inp{padding-right:32px}.inp-s .sfx{position:absolute;right:7px;top:50%;transform:translateY(-50%);font-size:9px;color:var(--muted)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.pct-row{display:flex;gap:3px;margin-bottom:7px}
+.pct-btn{flex:1;padding:3px;background:var(--bg3);border:1px solid var(--border2);border-radius:3px;color:var(--muted);font-family:var(--mono);font-size:9px;cursor:pointer;text-align:center}.pct-btn:hover{color:var(--text);background:var(--bg4)}
+.ord-sum{background:var(--bg0);border-radius:5px;padding:7px;margin-bottom:7px;font-size:10px}
+.ord-sum .sr{display:flex;justify-content:space-between;padding:2px 0}.ord-sum .sr .k{color:var(--muted)}
+.sub-buy{width:100%;padding:9px;background:var(--green2);border:none;border-radius:5px;color:#fff;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;transition:background .15s}.sub-buy:hover{background:#2ea043}
+.sub-sell{width:100%;padding:9px;background:var(--red2);border:none;border-radius:5px;color:#fff;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer}.sub-sell:hover{background:#e03c39}
+.ord-fb{font-size:10px;text-align:center;min-height:14px;margin-top:4px}
+.ob-header{display:flex;justify-content:space-between;padding:2px 11px;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.ob-row{display:flex;justify-content:space-between;padding:2px 11px;font-size:10px;position:relative;cursor:pointer}.ob-row:hover{opacity:.7}
+.ob-bar{position:absolute;top:0;bottom:0;right:0;opacity:.12;pointer-events:none}.ob-bar.ask{background:var(--red)}.ob-bar.bid{background:var(--green)}
+.ob-spread{text-align:center;padding:3px 0;font-size:10px;color:var(--muted);background:var(--bg0);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.port-page{padding:14px;overflow-y:auto}
+.port-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:14px}
+.port-stat{background:var(--bg1);border:1px solid var(--border);border-radius:7px;padding:11px}
+.port-stat .ps-lbl{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.port-stat .ps-val{font-size:17px;font-weight:500;margin-top:4px;font-family:var(--sans)}
+.port-stat .ps-sub{font-size:10px;color:var(--muted);margin-top:2px}
+.alloc-bar{display:flex;height:7px;border-radius:4px;overflow:hidden;gap:2px;margin:7px 0}
+.alloc-seg{height:100%;border-radius:2px}
+.alloc-legend{display:flex;gap:14px;flex-wrap:wrap}
+.al-item{display:flex;align-items:center;gap:5px;font-size:10px}
+.al-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0}
+.wallet-page{padding:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:11px;overflow-y:auto}
+.wcard{background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:13px}
+.wcard-title{font-family:var(--sans);font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:11px}
+.bal-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border)}.bal-item:last-child{border-bottom:none}
+.bi-sym{font-family:var(--sans);font-weight:700;font-size:12px}
+.bi-sub{font-size:9px;color:var(--muted);margin-top:1px}
+.bi-amt{text-align:right;font-size:12px;font-weight:500}
+.bi-gbp{font-size:9px;color:var(--muted);text-align:right}
+.stab-row{display:flex;margin-bottom:10px;border-radius:6px;overflow:hidden;border:1px solid var(--border2)}
+.stab2{flex:1;padding:6px;text-align:center;font-size:11px;cursor:pointer;color:var(--muted);background:var(--bg2);border:none;font-family:var(--mono)}.stab2.send.active{background:var(--red2);color:#fff}.stab2.recv.active{background:var(--green2);color:#fff}
+.net-sel{width:100%;background:var(--bg0);border:1px solid var(--border2);border-radius:4px;padding:6px 8px;color:var(--text);font-family:var(--mono);font-size:11px;margin-bottom:7px}
+.addr-hint{font-size:9px;margin-top:3px;min-height:12px}
+.qr-box{display:flex;justify-content:center;padding:6px 0}
+.addr-box{background:var(--bg0);border:1px solid var(--border2);border-radius:4px;padding:7px;font-size:10px;word-break:break-all;color:var(--muted);line-height:1.6;margin-bottom:5px;font-family:var(--mono)}
+.copy-btn2{width:100%;padding:6px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--accent);font-family:var(--mono);font-size:11px;cursor:pointer;margin-bottom:5px}
+.warn-box{background:rgba(227,179,65,.06);border:1px solid rgba(227,179,65,.18);border-radius:4px;padding:6px;font-size:9px;color:var(--amber);line-height:1.6}
+.max-row{display:flex;gap:5px}
+.max-row .form-inp{flex:1}
+.max-btn2{padding:6px 9px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--accent);font-family:var(--mono);font-size:10px;cursor:pointer;white-space:nowrap}
+.fee-line{display:flex;justify-content:space-between;font-size:10px;padding:2px 0}.fee-line .k{color:var(--muted)}
+.send-btn2{width:100%;padding:8px;background:var(--red2);border:none;border-radius:5px;color:#fff;font-family:var(--mono);font-size:12px;font-weight:600;cursor:pointer;margin-top:7px}
+.send-fb{font-size:10px;text-align:center;min-height:12px;margin-top:4px}
+.profile-page{padding:16px;overflow-y:auto;display:grid;grid-template-columns:280px 1fr;gap:13px;align-items:start}
+.profile-hero{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center}
+.profile-avatar-big{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#1f6feb,#2f7df7);border:2px solid var(--accent);display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:24px;font-weight:800;color:#fff;margin-bottom:12px;position:relative}
+.profile-name-big{font-family:var(--sans);font-size:17px;font-weight:800;color:#fff;margin-bottom:3px}
+.profile-id-txt{font-size:10px;color:var(--muted);margin-bottom:10px;font-family:var(--mono)}
+.pbadges{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:13px}
+.pbadge{padding:2px 9px;border-radius:9px;font-size:10px;font-weight:500}.pbadge.green{background:rgba(63,185,80,.12);color:var(--green);border:1px solid rgba(63,185,80,.2)}.pbadge.blue{background:rgba(47,125,247,.12);color:var(--accent);border:1px solid rgba(47,125,247,.2)}.pbadge.red{background:rgba(248,81,73,.12);color:var(--red);border:1px solid rgba(248,81,73,.2)}
+.pstats{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-bottom:13px}
+.ps2{background:var(--bg2);border-radius:6px;padding:8px;text-align:center}
+.ps2 .v{font-size:14px;font-weight:500;font-family:var(--sans)}.ps2 .l{font-size:9px;color:var(--muted);margin-top:2px;text-transform:uppercase;letter-spacing:.06em}
+.pcard{background:var(--bg1);border:1px solid var(--border);border-radius:10px;padding:15px}
+.pcard-title{font-family:var(--sans);font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:11px}
+.pform-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pform-field{display:flex;flex-direction:column;gap:3px}
+.pform-field label{font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.pform-field input,.pform-field select{background:var(--bg0);border:1px solid var(--border2);border-radius:5px;padding:7px 8px;color:var(--text);font-family:var(--mono);font-size:11px}.pform-field input:focus,.pform-field select:focus{outline:none;border-color:var(--accent)}.pform-field input::placeholder{color:var(--muted)}
+.pform-full{grid-column:1/-1}
+.save-btn{margin-top:11px;padding:8px 16px;background:var(--accent2);border:none;border-radius:6px;color:#fff;font-family:var(--mono);font-size:11px;font-weight:500;cursor:pointer}.save-btn:hover{background:var(--accent)}
+.export-btn{margin-top:7px;padding:8px 16px;background:var(--bg3);border:1px solid var(--border2);border-radius:6px;color:var(--amber);font-family:var(--mono);font-size:11px;font-weight:500;cursor:pointer;width:100%}.export-btn:hover{background:var(--bg4)}
+.save-fb{font-size:10px;color:var(--green);margin-top:5px;min-height:13px}
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:11px}.info-row:last-child{border-bottom:none}.info-row .k{color:var(--muted);font-size:10px}
+.profile-right{display:flex;flex-direction:column;gap:11px}
+.settings-page{padding:16px;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.sc{background:var(--bg1);border:1px solid var(--border);border-radius:8px;padding:13px}
+.sc-title{font-family:var(--sans);font-size:13px;font-weight:700;color:#fff;margin-bottom:11px}
+.set-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border)}.set-row:last-child{border-bottom:none}
+.sr-info .name{font-size:11px}.sr-info .desc{font-size:10px;color:var(--muted);margin-top:2px}
+.tgl{position:relative;width:33px;height:18px;cursor:pointer}
+.tgl input{opacity:0;width:0;height:0}
+.tgl-track{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;transition:.2s}
+.tgl input:checked+.tgl-track{background:var(--accent2);border-color:var(--accent)}
+.tgl-thumb{position:absolute;width:12px;height:12px;border-radius:50%;background:var(--muted);top:2px;left:2px;transition:.2s}
+.tgl input:checked~.tgl-thumb{left:17px;background:#fff}
+.set-sel{background:var(--bg0);border:1px solid var(--border2);border-radius:4px;padding:5px 7px;color:var(--text);font-family:var(--mono);font-size:11px}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1000;display:none;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:28px 30px;max-width:360px;width:90%;text-align:center}
+.modal-icon{font-size:34px;margin-bottom:12px;display:block}
+.modal-title{font-family:var(--sans);font-size:17px;font-weight:800;color:#fff;margin-bottom:8px}
+.modal-body{font-size:11px;color:var(--muted);line-height:1.7;margin-bottom:18px;font-family:var(--mono)}
+.modal-close-btn{padding:8px 22px;background:var(--bg3);border:1px solid var(--border2);border-radius:7px;color:var(--text);font-family:var(--mono);font-size:12px;cursor:pointer}.modal-close-btn:hover{background:var(--bg4)}
+.notif-container{position:fixed;top:54px;right:13px;z-index:999;display:flex;flex-direction:column;gap:5px;pointer-events:none}
+.notif{background:var(--bg2);border:1px solid var(--border2);border-radius:6px;padding:9px 12px;font-size:11px;min-width:200px;animation:slideIn .2s ease;pointer-events:all}
+.notif.success{border-left:3px solid var(--green)}.notif.error{border-left:3px solid var(--red)}.notif.info{border-left:3px solid var(--accent)}.notif.warning{border-left:3px solid var(--amber)}
+@keyframes slideIn{from{transform:translateX(20px);opacity:0}to{transform:translateX(0);opacity:1}}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="notif-container" id="notifs"></div>
+
+<div class="modal-overlay" id="inactive-modal">
+  <div class="modal-box">
+    <span class="modal-icon">🔒</span>
+    <div class="modal-title">Account not active</div>
+    <div class="modal-body">Your account needs to be activated before you can place trades, deposits, withdrawals or transfers.<br><br>Please contact support or complete the activation process to unlock full trading access.</div>
+    <button class="modal-close-btn" onclick="document.getElementById('inactive-modal').classList.remove('open')">Close</button>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="logo" style="cursor:pointer" onclick="window.location.href='index.html'">Nexus<span>Trade</span> Pro</div>
+    <div class="pair-ticker active" id="tick-btc" onclick="selectPair('BTC')">
+      <div><div class="sym">BTC/GBP</div><div style="font-size:9px;color:var(--muted)">Bitcoin</div></div>
+      <div><div class="pr" id="t-btc-p">—</div><div class="chg" id="t-btc-c">—</div></div>
+    </div>
+    <div class="pair-ticker" id="tick-eth" onclick="selectPair('ETH')">
+      <div><div class="sym">ETH/GBP</div><div style="font-size:9px;color:var(--muted)">Ethereum</div></div>
+      <div><div class="pr" id="t-eth-p">—</div><div class="chg" id="t-eth-c">—</div></div>
+    </div>
+    <div class="pair-ticker" id="tick-sol" onclick="selectPair('SOL')">
+      <div><div class="sym">SOL/GBP</div><div style="font-size:9px;color:var(--muted)">Solana</div></div>
+      <div><div class="pr" id="t-sol-p">—</div><div class="chg" id="t-sol-c">—</div></div>
+    </div>
+    <div class="pair-ticker" id="tick-xrp" onclick="selectPair('XRP')">
+      <div><div class="sym">XRP/GBP</div><div style="font-size:9px;color:var(--muted)">Ripple</div></div>
+      <div><div class="pr" id="t-xrp-p">—</div><div class="chg" id="t-xrp-c">—</div></div>
+    </div>
+    <div class="pair-ticker" id="tick-link" onclick="selectPair('LINK')">
+      <div><div class="sym">LINK/GBP</div><div style="font-size:9px;color:var(--muted)">Chainlink</div></div>
+      <div><div class="pr" id="t-link-p">—</div><div class="chg" id="t-link-c">—</div></div>
+    </div>
+    <div class="spacer"></div>
+    <div class="top-stat"><div class="lbl">Portfolio</div><div class="val" id="ts-port">£0.00</div></div>
+    <div class="top-stat"><div class="lbl">Account</div><div class="val" id="ts-name">—</div></div>
+    <div class="spacer"></div>
+    <div class="nav-btns">
+      <button class="nav-btn active" onclick="showPage('trade')">Trading</button>
+      <button class="nav-btn" onclick="showPage('portfolio')">Portfolio</button>
+      <button class="nav-btn" onclick="showPage('wallet')">Wallet</button>
+      <button class="nav-btn" onclick="showPage('profile')">Profile</button>
+      <button class="nav-btn" onclick="showPage('settings')">Settings</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:7px;padding-left:10px;border-left:1px solid var(--border);margin-left:6px">
+      <div class="status-dot" id="live-dot" title="Live prices"></div>
+      <span style="font-size:10px;color:var(--muted)" id="clock">--:--:--</span>
+      <div class="avatar" id="topbar-avatar" onclick="showPage('profile')">?</div>
+      <button onclick="logout()" style="padding:4px 9px;background:transparent;border:1px solid var(--border2);border-radius:4px;color:var(--muted);font-family:var(--mono);font-size:10px;cursor:pointer;margin-left:4px" title="Sign out">↩</button>
+    </div>
+  </div>
+
+  <!-- BALANCE STRIP -->
+  <div class="bal-strip">
+    <div class="bal-cell"><div class="bc-coin" style="color:#2f81f7">BTC</div><div class="bc-qty" id="bs-btc-qty">0</div><div class="bc-gbp" id="bs-btc-val">≈ £0.00</div></div>
+    <div class="bal-cell"><div class="bc-coin" style="color:#a371f7">ETH</div><div class="bc-qty" id="bs-eth-qty">0</div><div class="bc-gbp" id="bs-eth-val">≈ £0.00</div></div>
+    <div class="bal-cell"><div class="bc-coin" style="color:#3fb950">SOL</div><div class="bc-qty" id="bs-sol-qty">0</div><div class="bc-gbp" id="bs-sol-val">≈ £0.00</div></div>
+    <div class="bal-cell"><div class="bc-coin" style="color:#e3b341">XRP</div><div class="bc-qty" id="bs-xrp-qty">0</div><div class="bc-gbp" id="bs-xrp-val">≈ £0.00</div></div>
+    <div class="bal-cell"><div class="bc-coin" style="color:#2f7df7">LINK</div><div class="bc-qty" id="bs-link-qty">0</div><div class="bc-gbp" id="bs-link-val">≈ £0.00</div></div>
+    <div class="bal-cell" style="border-right:none"><div class="bc-coin" style="color:var(--text)">GBP</div><div class="bc-qty" id="bs-gbp-qty">£0.00</div></div>
+    <div class="acct-info">
+      <span style="font-size:10px;color:var(--muted)" id="acct-name-strip">—</span>
+      <span class="acct-badge inactive" id="acct-status-badge">INACTIVE</span>
+    </div>
+  </div>
+
+  <!-- MAIN GRID -->
+  <div class="main">
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sb-sect">
+        <div class="s-title">Watchlist</div>
+        <div class="wl-row active" id="wl-btc" onclick="selectPair('BTC')"><div><div class="wl-sym">BTC</div><div class="wl-name">Bitcoin</div></div><div><div class="wl-pr" id="wl-btc-p">—</div><div class="wl-chg" id="wl-btc-c">—</div></div></div>
+        <div class="wl-row" id="wl-eth" onclick="selectPair('ETH')"><div><div class="wl-sym">ETH</div><div class="wl-name">Ethereum</div></div><div><div class="wl-pr" id="wl-eth-p">—</div><div class="wl-chg" id="wl-eth-c">—</div></div></div>
+        <div class="wl-row" id="wl-sol" onclick="selectPair('SOL')"><div><div class="wl-sym">SOL</div><div class="wl-name">Solana</div></div><div><div class="wl-pr" id="wl-sol-p">—</div><div class="wl-chg" id="wl-sol-c">—</div></div></div>
+        <div class="wl-row" id="wl-xrp" onclick="selectPair('XRP')"><div><div class="wl-sym">XRP</div><div class="wl-name">Ripple</div></div><div><div class="wl-pr" id="wl-xrp-p">—</div><div class="wl-chg" id="wl-xrp-c">—</div></div></div>
+        <div class="wl-row" id="wl-link" onclick="selectPair('LINK')"><div><div class="wl-sym">LINK</div><div class="wl-name">Chainlink</div></div><div><div class="wl-pr" id="wl-link-p">—</div><div class="wl-chg" id="wl-link-c">—</div></div></div>
+      </div>
+      <div class="sb-sect" style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <div class="s-title">Price alerts</div>
+        <div id="alerts-list" style="overflow-y:auto;flex:1"></div>
+        <div class="add-alert">
+          <select id="ap" class="aa"><option>BTC</option><option>ETH</option><option>SOL</option><option>XRP</option><option>LINK</option></select>
+          <select id="ad" class="aa"><option value="above">↑</option><option value="below">↓</option></select>
+          <input id="aprice" type="number" placeholder="Price" class="aa" style="flex:1;min-width:0">
+          <button onclick="addAlert()" style="background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--accent);font-family:var(--mono);font-size:11px;padding:3px 7px;cursor:pointer">+</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- CENTER -->
+    <div class="center">
+      <!-- TRADE PAGE -->
+      <div class="page active" id="page-trade" style="flex-direction:column">
+        <div class="chart-header">
+          <div class="pair-label" id="ch-pair">BTC/GBP</div>
+          <div class="cur-price" id="ch-price">—</div>
+          <div class="price-chg-badge" id="ch-badge">—</div>
+          <div class="ohlc-strip">
+            <div class="ohlc-item">O<span id="ch-o">—</span></div>
+            <div class="ohlc-item">H<span id="ch-h" style="color:var(--green)">—</span></div>
+            <div class="ohlc-item">L<span id="ch-l" style="color:var(--red)">—</span></div>
+            <div class="ohlc-item">V<span id="ch-v">—</span></div>
+          </div>
+          <div class="tf-bar">
+            <button class="tf-btn">1m</button><button class="tf-btn">5m</button>
+            <button class="tf-btn active">1h</button><button class="tf-btn">4h</button><button class="tf-btn">1D</button>
+          </div>
+        </div>
+        <div class="chart-wrap"><canvas id="priceChart" role="img" aria-label="Price chart"></canvas></div>
+        <div class="bottom-bar">
+          <div class="bottom-tabs">
+            <button class="btab active" onclick="showBtab('orders')">Open Orders</button>
+            <button class="btab" onclick="showBtab('trades')">Trade History</button>
+            <button class="btab" onclick="showBtab('positions')">Positions</button>
+          </div>
+          <div class="btab-content active" id="btab-orders"><table class="dt"><thead><tr><th>Pair</th><th>Side</th><th>Type</th><th>Price</th><th>Qty</th><th>Total</th><th>Status</th><th>Time</th><th></th></tr></thead><tbody id="open-orders-body"></tbody></table></div>
+          <div class="btab-content" id="btab-trades"><table class="dt"><thead><tr><th>Pair</th><th>Side</th><th>Price</th><th>Qty</th><th>Total</th><th>Fee</th><th>Time</th></tr></thead><tbody id="trade-history-body"></tbody></table></div>
+          <div class="btab-content" id="btab-positions"><table class="dt"><thead><tr><th>Pair</th><th>Side</th><th>Entry</th><th>Current</th><th>Qty</th><th>P&amp;L</th><th>P&amp;L%</th><th>Liq.</th></tr></thead><tbody id="positions-body"></tbody></table></div>
+        </div>
+      </div>
+
+      <!-- PORTFOLIO PAGE -->
+      <div class="page" id="page-portfolio" style="flex-direction:column">
+        <div class="port-page">
+          <div class="port-grid">
+            <div class="port-stat"><div class="ps-lbl">Total equity</div><div class="ps-val" id="port-total">£0.00</div><div class="ps-sub">All assets</div></div>
+            <div class="port-stat"><div class="ps-lbl">Total P&amp;L</div><div class="ps-val">£0.00</div><div class="ps-sub">Deposit to begin</div></div>
+            <div class="port-stat"><div class="ps-lbl">Margin used</div><div class="ps-val">£0</div><div class="ps-sub">Account inactive</div></div>
+            <div class="port-stat"><div class="ps-lbl">Open positions</div><div class="ps-val">0</div><div class="ps-sub">No active trades</div></div>
+          </div>
+          <div style="background:var(--bg1);border:1px solid var(--border);border-radius:7px;padding:13px;margin-bottom:13px">
+            <div style="font-family:var(--sans);font-size:12px;font-weight:700;color:#fff;margin-bottom:4px">Asset allocation</div>
+            <div class="alloc-bar" id="alloc-bar"><div class="alloc-seg" style="width:100%;background:var(--muted)"></div></div>
+            <div class="alloc-legend" id="alloc-legend"><div class="al-item"><div class="al-dot" style="background:var(--muted)"></div>No holdings yet</div></div>
+          </div>
+          <div style="background:var(--bg1);border:1px solid var(--border);border-radius:7px;padding:13px;margin-bottom:13px">
+            <div style="font-family:var(--sans);font-size:12px;font-weight:700;color:#fff;margin-bottom:8px">30-day equity curve</div>
+            <div style="position:relative;height:160px"><canvas id="portfolioChart" role="img" aria-label="Portfolio equity curve"></canvas></div>
+          </div>
+          <div style="background:var(--bg1);border:1px solid var(--border);border-radius:7px;padding:13px">
+            <div style="font-family:var(--sans);font-size:12px;font-weight:700;color:#fff;margin-bottom:8px">Holdings</div>
+            <table class="dt"><thead><tr><th>Asset</th><th>Balance</th><th>Price</th><th>Value</th><th>24h</th></tr></thead><tbody id="holdings-body"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- WALLET PAGE -->
+      <div class="page" id="page-wallet" style="flex-direction:column">
+        <div class="wallet-page">
+          <div class="wcard">
+            <div class="wcard-title">Balances</div>
+            <div class="bal-item"><div><div class="bi-sym" style="color:#2f81f7">BTC</div><div class="bi-sub">Bitcoin</div></div><div><div class="bi-amt" id="w-btc-qty">0</div><div class="bi-gbp" id="w-btc-val">≈ £0.00</div></div></div>
+            <div class="bal-item"><div><div class="bi-sym" style="color:#a371f7">ETH</div><div class="bi-sub">Ethereum</div></div><div><div class="bi-amt" id="w-eth-qty">0</div><div class="bi-gbp" id="w-eth-val">≈ £0.00</div></div></div>
+            <div class="bal-item"><div><div class="bi-sym" style="color:#3fb950">SOL</div><div class="bi-sub">Solana</div></div><div><div class="bi-amt" id="w-sol-qty">0</div><div class="bi-gbp" id="w-sol-val">≈ £0.00</div></div></div>
+            <div class="bal-item"><div><div class="bi-sym" style="color:#e3b341">XRP</div><div class="bi-sub">Ripple</div></div><div><div class="bi-amt" id="w-xrp-qty">0</div><div class="bi-gbp" id="w-xrp-val">≈ £0.00</div></div></div>
+            <div class="bal-item"><div><div class="bi-sym" style="color:#2f7df7">LINK</div><div class="bi-sub">Chainlink (ERC-20)</div></div><div><div class="bi-amt" id="w-link-qty">0</div><div class="bi-gbp" id="w-link-val">≈ £0.00</div></div></div>
+            <div class="bal-item"><div><div class="bi-sym" style="color:var(--text)">GBP</div><div class="bi-sub">Fiat</div></div><div><div class="bi-amt" id="w-gbp-qty">£0.00</div></div></div>
+            <div style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border);display:flex;justify-content:space-between"><span style="font-size:10px;color:var(--muted)">Total portfolio</span><span style="font-size:13px;font-weight:500" id="w-total">£0.00</span></div>
+          </div>
+          <div class="wcard">
+            <div class="wcard-title">Send / Receive</div>
+            <div class="stab-row"><button class="stab2 send active" id="w-stab-send" onclick="setWTab('send')">Send</button><button class="stab2 recv" id="w-stab-recv" onclick="setWTab('recv')">Receive</button></div>
+            <div id="w-send-panel">
+              <label style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Network</label>
+              <select class="net-sel" id="w-net-sel" onchange="wNetChange()">
+                <option value="btc">Bitcoin (BTC)</option>
+                <option value="eth">Ethereum (ETH)</option>
+                <option value="sol">Solana (SOL)</option>
+                <option value="xrp">XRP Ledger</option>
+                <option value="link">Chainlink (LINK via ETH)</option>
+              </select>
+              <label style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:5px;display:block">Recipient address</label>
+              <input class="form-inp" id="w-addr" type="text" placeholder="Paste wallet address…" oninput="wValidateAddr()" spellcheck="false" style="font-size:10px">
+              <div class="addr-hint" id="w-addr-hint" style="color:var(--muted)">Enter destination address</div>
+              <label style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:5px;display:block">Amount</label>
+              <div class="max-row" style="margin-bottom:5px"><input class="form-inp" id="w-amt" type="number" placeholder="0.00000000" step="0.00001" oninput="wCalcFee()"><button class="max-btn2" onclick="wSetMax()">Max</button></div>
+              <div class="fee-line"><span class="k">Network fee</span><span id="w-fee">—</span></div>
+              <div class="fee-line"><span class="k">Estimated arrival</span><span id="w-eta">—</span></div>
+              <button class="send-btn2" onclick="blockTx()">Confirm &amp; Send</button>
+            </div>
+            <div id="w-recv-panel" style="display:none">
+              <label style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em">Network</label>
+              <select class="net-sel" id="w-recv-net" onchange="wUpdateRecv()">
+                <option value="btc">Bitcoin (BTC)</option>
+                <option value="eth">Ethereum (ETH)</option>
+                <option value="sol">Solana (SOL)</option>
+                <option value="xrp">XRP Ledger</option>
+                <option value="link">Chainlink (LINK via ETH)</option>
+              </select>
+              <div class="qr-box"><canvas id="qr-c" width="100" height="100" style="background:#fff;border-radius:4px;padding:5px"></canvas></div>
+              <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Your deposit address</div>
+              <div class="addr-box" id="w-recv-addr">—</div>
+              <button class="copy-btn2" onclick="wCopyAddr()">Copy address</button>
+              <div class="warn-box" id="w-recv-warn">Only send the correct asset to this address.</div>
+            </div>
+          </div>
+          <div class="wcard" style="overflow:hidden;display:flex;flex-direction:column">
+            <div class="wcard-title">Transaction history</div>
+            <div style="flex:1;overflow-y:auto"><table style="width:100%;border-collapse:collapse;font-size:11px"><thead><tr><th style="color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:.07em;padding:4px 9px;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg1)">Type</th><th style="color:var(--muted);font-size:9px;text-transform:uppercase;padding:4px 9px;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg1)">Asset</th><th style="color:var(--muted);font-size:9px;text-transform:uppercase;padding:4px 9px;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg1)">Amount</th><th style="color:var(--muted);font-size:9px;text-transform:uppercase;padding:4px 9px;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg1)">Status</th><th style="color:var(--muted);font-size:9px;text-transform:uppercase;padding:4px 9px;text-align:left;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg1)">Date</th></tr></thead><tbody id="tx-body"><tr><td colspan="5" style="padding:12px 9px;color:var(--muted);font-size:11px;text-align:center">No transactions yet</td></tr></tbody></table></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PROFILE PAGE -->
+      <div class="page" id="page-profile" style="flex-direction:column">
+        <div class="profile-page">
+          <div>
+            <div class="profile-hero">
+              <div class="profile-avatar-big"><span id="prof-initials">?</span></div>
+              <div class="profile-name-big" id="prof-name">Account Holder</div>
+              <div class="profile-id-txt" id="prof-id-txt">—</div>
+              <div class="pbadges"><span class="pbadge red" id="prof-status-badge">INACTIVE</span><span class="pbadge blue">Member</span></div>
+              <div class="pstats">
+                <div class="ps2"><div class="v" id="prof-port-val">£0.00</div><div class="l">Portfolio</div></div>
+                <div class="ps2"><div class="v">0</div><div class="l">Trades</div></div>
+                <div class="ps2"><div class="v">£0</div><div class="l">P&amp;L</div></div>
+                <div class="ps2"><div class="v" id="prof-joined">—</div><div class="l">Joined</div></div>
+              </div>
+              <div style="width:100%;border-top:1px solid var(--border);padding-top:9px">
+                <div class="info-row"><span class="k">Account ID</span><span style="font-family:var(--mono);font-size:10px" id="prof-acct-id">—</span></div>
+                <div class="info-row"><span class="k">Email</span><span id="prof-email-disp" style="font-family:var(--mono);font-size:10px;color:var(--muted)">—</span></div>
+                <div class="info-row"><span class="k">Country</span><span id="prof-country-disp">—</span></div>
+                <div class="info-row"><span class="k">Status</span><span id="prof-status-disp" style="color:var(--red)">Inactive</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="profile-right">
+            <div class="pcard">
+              <div class="pcard-title">Edit profile</div>
+              <div class="pform-grid">
+                <div class="pform-field"><label>First name</label><input type="text" id="pf-first" placeholder="James" oninput="previewName()"></div>
+                <div class="pform-field"><label>Last name</label><input type="text" id="pf-last" placeholder="Davidson" oninput="previewName()"></div>
+                <div class="pform-field pform-full"><label>Email</label><input type="email" id="pf-email" placeholder="you@email.com"></div>
+                <div class="pform-field"><label>Phone</label><input type="tel" id="pf-phone" placeholder="+44 7700 900000"></div>
+                <div class="pform-field"><label>Country</label><select id="pf-country"><option>United Kingdom</option><option>United States</option><option>Germany</option><option>France</option><option>Netherlands</option><option>Switzerland</option><option>Singapore</option><option>Australia</option><option>Canada</option><option>Other</option></select></div>
+              </div>
+              <button class="save-btn" onclick="saveProfile()">Save changes</button>
+              <div class="save-fb" id="prof-fb"></div>
+            </div>
+            <div class="pcard">
+              <div class="pcard-title">Saved wallet addresses</div>
+              <div id="saved-addrs" style="margin-bottom:9px"></div>
+              <div style="display:grid;grid-template-columns:80px 1fr 60px;gap:5px;align-items:end">
+                <div class="pform-field"><label>Network</label><select id="new-addr-net" style="background:var(--bg0);border:1px solid var(--border2);border-radius:4px;padding:6px 7px;color:var(--text);font-family:var(--mono);font-size:11px"><option value="btc">BTC</option><option value="eth">ETH</option><option value="sol">SOL</option><option value="xrp">XRP</option><option value="link">LINK</option></select></div>
+                <div class="pform-field"><label>Address</label><input type="text" id="new-addr-val" placeholder="Paste address…" style="background:var(--bg0);border:1px solid var(--border2);border-radius:4px;padding:6px 7px;color:var(--text);font-family:var(--mono);font-size:10px;width:100%"></div>
+                <button onclick="saveWalletAddr()" style="padding:6px 9px;background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--accent);font-family:var(--mono);font-size:11px;cursor:pointer;height:30px">Save</button>
+              </div>
+            </div>
+            <div class="pcard">
+              <div class="pcard-title">Portfolio snapshot</div>
+              <div class="info-row"><span class="k">BTC</span><span id="prof-btc-row" style="font-family:var(--mono)">0 BTC</span></div>
+              <div class="info-row"><span class="k">ETH</span><span id="prof-eth-row" style="font-family:var(--mono)">0 ETH</span></div>
+              <div class="info-row"><span class="k">SOL</span><span id="prof-sol-row" style="font-family:var(--mono)">0 SOL</span></div>
+              <div class="info-row"><span class="k">XRP</span><span id="prof-xrp-row" style="font-family:var(--mono)">0 XRP</span></div>
+              <div class="info-row"><span class="k">LINK</span><span id="prof-link-row" style="font-family:var(--mono)">0 LINK</span></div>
+              <div class="info-row"><span class="k">GBP</span><span id="prof-gbp-row" style="font-family:var(--mono)">£0.00</span></div>
+              <div class="info-row" style="border-top:1px solid var(--border);margin-top:3px;padding-top:6px"><span class="k">Total</span><span id="prof-total-val" style="font-size:14px;font-weight:500">£0.00</span></div>
+            </div>
+            <div class="pcard" style="border-color:rgba(227,179,65,.25)">
+              <div class="pcard-title" style="color:var(--amber)">Export portfolio file</div>
+              <div style="font-size:11px;color:var(--muted);margin-bottom:9px;line-height:1.7;font-family:var(--mono)">Download a standalone version of this platform with your profile permanently embedded.</div>
+              <button class="export-btn" onclick="exportFile()">⬇ Download my portfolio file</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div class="page" id="page-settings" style="flex-direction:column">
+        <div class="settings-page">
+          <div class="sc"><div class="sc-title">General</div>
+            <div class="set-row"><div class="sr-info"><div class="name">Price alerts</div><div class="desc">Notify when target price is hit</div></div><label class="tgl"><input type="checkbox" checked><div class="tgl-track"></div><div class="tgl-thumb"></div></label></div>
+            <div class="set-row"><div class="sr-info"><div class="name">Live prices</div><div class="desc">CoinGecko API · updates every 30s</div></div><span style="font-size:10px;color:var(--green)">● Active</span></div>
+            <div class="set-row"><div class="sr-info"><div class="name">Currency</div><div class="desc">Display currency</div></div><select class="set-sel"><option>GBP £</option></select></div>
+          </div>
+          <div class="sc"><div class="sc-title">Trading</div>
+            <div class="set-row"><div class="sr-info"><div class="name">Confirm orders</div><div class="desc">Show confirmation before placing</div></div><label class="tgl"><input type="checkbox" checked><div class="tgl-track"></div><div class="tgl-thumb"></div></label></div>
+            <div class="set-row"><div class="sr-info"><div class="name">Default leverage</div><div class="desc">Margin multiplier</div></div><select class="set-sel"><option>1×</option><option>2×</option><option>5×</option><option>10×</option></select></div>
+            <div class="set-row"><div class="sr-info"><div class="name">Fee tier</div><div class="desc">Maker / taker fee</div></div><span style="font-size:11px;color:var(--green)">0.10% / 0.10%</span></div>
+          </div>
+          <div class="sc"><div class="sc-title">Security</div>
+            <div class="set-row"><div class="sr-info"><div class="name">Two-factor auth</div><div class="desc">TOTP required on login</div></div><span class="pbadge green" style="font-size:10px">Active</span></div>
+            <div class="set-row"><div class="sr-info"><div class="name">Withdrawal whitelist</div><div class="desc">Only allow saved addresses</div></div><label class="tgl"><input type="checkbox" checked><div class="tgl-track"></div><div class="tgl-thumb"></div></label></div>
+            <div class="set-row"><div class="sr-info"><div class="name">Session timeout</div><div class="desc">Auto-logout after inactivity</div></div><select class="set-sel"><option>30 min</option><option>1 hour</option><option>4 hours</option></select></div>
+          </div>
+          <div class="sc"><div class="sc-title">Account</div>
+            <div class="set-row"><div class="sr-info"><div class="name">Account ID</div><div class="desc">Your unique identifier</div></div><span style="font-size:10px;color:var(--muted);font-family:var(--mono)" id="set-acct-id">—</span></div>
+            <div class="set-row"><div class="sr-info"><div class="name">KYC status</div><div class="desc">Identity verification</div></div><span class="pbadge green" style="font-size:10px">Verified</span></div>
+            <div class="set-row"><div class="sr-info"><div class="name">Daily withdrawal limit</div><div class="desc">Current tier allowance</div></div><span style="font-size:11px">£50,000</span></div>
+            <div class="set-row"><div class="sr-info"><div class="name">Sign out</div><div class="desc">End your current session</div></div><button onclick="logout()" style="background:var(--bg3);border:1px solid var(--border2);border-radius:4px;color:var(--red);font-family:var(--mono);font-size:10px;padding:4px 9px;cursor:pointer">Sign out</button></div>
+          </div>
+        </div>
+      </div>
+    </div><!-- end center -->
+
+    <!-- RIGHT PANEL -->
+    <div class="right-panel">
+      <div class="rp-sec">
+        <div class="rp-title">Place order — <span id="rp-pair">BTC/GBP</span></div>
+        <div class="order-tabs"><button class="otab buy active" id="ot-buy" onclick="setOrderSide('buy')">Buy / Long</button><button class="otab sell" id="ot-sell" onclick="setOrderSide('sell')">Sell / Short</button></div>
+        <div class="type-tabs"><button class="ttab active" onclick="setOrderType(this,'market')">Market</button><button class="ttab" onclick="setOrderType(this,'limit')">Limit</button><button class="ttab" onclick="setOrderType(this,'stop')">Stop</button><button class="ttab" onclick="setOrderType(this,'oco')">OCO</button></div>
+        <div class="form-row"><label>Price (GBP)</label><div class="inp-s"><input class="form-inp" id="o-price" type="number" step="10"><span class="sfx">GBP</span></div></div>
+        <div class="form-row"><label>Quantity</label><div class="inp-s"><input class="form-inp" id="o-qty" type="number" step="0.001" value="0.100" oninput="calcOrder()"><span class="sfx" id="o-qty-sfx">BTC</span></div></div>
+        <div class="pct-row"><button class="pct-btn" onclick="blockTx()">25%</button><button class="pct-btn" onclick="blockTx()">50%</button><button class="pct-btn" onclick="blockTx()">75%</button><button class="pct-btn" onclick="blockTx()">100%</button></div>
+        <div class="row2"><div class="form-row"><label>Stop loss</label><div class="inp-s"><input class="form-inp" id="o-sl" type="number" step="10"><span class="sfx">GBP</span></div></div><div class="form-row"><label>Take profit</label><div class="inp-s"><input class="form-inp" id="o-tp" type="number" step="10"><span class="sfx">GBP</span></div></div></div>
+        <div class="ord-sum"><div class="sr"><span class="k">Est. cost</span><span id="o-cost">—</span></div><div class="sr"><span class="k">Fee (0.10%)</span><span id="o-fee">—</span></div><div class="sr"><span class="k">Risk/reward</span><span id="o-rr" style="color:var(--green)">—</span></div></div>
+        <button class="sub-buy" id="submit-order" onclick="blockTx()">Place Buy Order</button>
+        <div class="ord-fb" id="order-feedback"></div>
+      </div>
+      <div class="rp-sec">
+        <div style="display:flex;justify-content:space-between;align-items:center"><div class="rp-title">Order Book</div><span style="font-size:9px;color:var(--muted)">DEPTH</span></div>
+        <div class="ob-header"><span>Price (GBP)</span><span>Size</span><span>Total</span></div>
+        <div id="ob-asks"></div><div class="ob-spread" id="ob-spread">Spread: —</div><div id="ob-bids"></div>
+      </div>
+      <div class="rp-sec"><div class="rp-title">Recent trades</div><div class="ob-header"><span>Price</span><span>Size</span><span>Time</span></div><div id="recent-trades"></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════
+// SESSION & USER
+// ════════════════════════════════════════════
+function getSession(){ try{return JSON.parse(localStorage.getItem('nxt_session'));}catch{return null;} }
+function getUsers(){ try{return JSON.parse(localStorage.getItem('nxt_users')||'[]');}catch{return[];} }
+function saveUsers(u){ localStorage.setItem('nxt_users',JSON.stringify(u)); }
+
+let USER = getSession();
+if(!USER){ window.location.href='index.html'; }
+
+function logout(){
+  localStorage.removeItem('nxt_session');
+  window.location.href='index.html';
+}
+
+function persistUser(){
+  const users=getUsers();
+  const idx=users.findIndex(u=>u.id===USER.id);
+  if(idx>-1){ users[idx]=USER; saveUsers(users); }
+  localStorage.setItem('nxt_session',JSON.stringify(USER));
+}
+
+// ════════════════════════════════════════════
+// MARKET DATA — LIVE VIA COINGECKO FREE API
+// ════════════════════════════════════════════
+const CG_IDS = {
+  BTC: 'bitcoin',
+  ETH: 'ethereum',
+  SOL: 'solana',
+  XRP: 'ripple',
+  LINK: 'chainlink'
+};
+
+const pairs = {
+  BTC:  {price:0, base:0, dec:2, sym:'BTC',  change:0, loaded:false},
+  ETH:  {price:0, base:0, dec:2, sym:'ETH',  change:0, loaded:false},
+  SOL:  {price:0, base:0, dec:3, sym:'SOL',  change:0, loaded:false},
+  XRP:  {price:0, base:0, dec:4, sym:'XRP',  change:0, loaded:false},
+  LINK: {price:0, base:0, dec:3, sym:'LINK', change:0, loaded:false},
+};
+
+// Fallback seed prices while API loads
+const SEED = {BTC:83000,ETH:1580,SOL:125,XRP:2.08,LINK:11};
+Object.keys(SEED).forEach(s=>{pairs[s].price=SEED[s];pairs[s].base=SEED[s];});
+
+const addrRx = {
+  btc:/^(bc1[a-z0-9]{25,62}|[13][a-zA-Z0-9]{25,33})$/,
+  eth:/^0x[a-fA-F0-9]{40}$/,
+  sol:/^[1-9A-HJ-NP-Za-km-z]{32,44}$/,
+  xrp:/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/,
+  link:/^0x[a-fA-F0-9]{40}$/ // LINK is ERC-20, uses ETH addresses
+};
+const myAddrs = {
+  btc:'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh',
+  eth:'0x71C7656EC7ab88b098defB751B7401B5f6d8976F',
+  sol:'7EcDhSYGxXyscszYEp35KHN8vvw3svAuLKTzXwCFLtV',
+  xrp:'rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh',
+  link:'0x71C7656EC7ab88b098defB751B7401B5f6d8976F'
+};
+const feeInfo = {
+  btc:{fee:'0.00008 BTC',eta:'~10–30 min',warn:'Only send BTC to this address.'},
+  eth:{fee:'0.0012 ETH',eta:'~1–3 min',warn:'Only send ETH or ERC-20 tokens to this address.'},
+  sol:{fee:'0.000005 SOL',eta:'~15 sec',warn:'Only send SOL to this address.'},
+  xrp:{fee:'0.00001 XRP',eta:'~4 sec',warn:'Only send XRP to this address.'},
+  link:{fee:'~0.002 ETH (gas)',eta:'~1–3 min',warn:'LINK uses ETH network. Only send LINK (ERC-20) to this address.'}
+};
+
+let activePair='BTC', orderSide='buy', orderType='market';
+let alerts=[], priceChart=null, portChart=null, chartData={}, recentTrades=[];
+
+function fmtP(sym,v){
+  if(!v||isNaN(v)) return '—';
+  return v<1?'£'+v.toFixed(4):'£'+v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function fmt2(v){ return '£'+v.toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+
+// ════════════════════════════════════════════
+// LIVE PRICE FETCH — CoinGecko Free API
+// ════════════════════════════════════════════
+async function fetchLivePrices(){
+  const ids = Object.values(CG_IDS).join(',');
+  try {
+    const res = await fetch(
+      `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=gbp&include_24hr_change=true`,
+      { headers: { 'Accept': 'application/json' } }
+    );
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    let gotData = false;
+    Object.entries(CG_IDS).forEach(([sym, id]) => {
+      if(data[id] && data[id].gbp) {
+        const newPrice = data[id].gbp;
+        const chg = data[id].gbp_24h_change || 0;
+        if(!pairs[sym].loaded) {
+          pairs[sym].base = newPrice;
+          chartData[sym] = null; // reset chart when first real price arrives
+        }
+        pairs[sym].price = newPrice;
+        pairs[sym].change = chg;
+        pairs[sym].loaded = true;
+        gotData = true;
+      }
+    });
+    if(gotData){
+      // Flash live dot green
+      const dot = document.getElementById('live-dot');
+      if(dot){ dot.style.background='var(--green)'; setTimeout(()=>dot.style.background='var(--green)',500); }
+      updateAllTickersUI();
+      updateChartHeader();
+      updateBalanceUI();
+      checkAlerts();
+      calcOrder();
+      renderOB();
+    }
+  } catch(err) {
+    console.warn('CoinGecko fetch failed:', err.message);
+    // dot turns amber on error
+    const dot = document.getElementById('live-dot');
+    if(dot) dot.style.background = 'var(--amber)';
+    // retry in 15s
+    setTimeout(fetchLivePrices, 15000);
+  }
+}
+
+// Fetch immediately on load, then every 30 seconds
+fetchLivePrices();
+setInterval(fetchLivePrices, 30000);
+
+// Micro-jitter for order book / recent trades animation (purely visual)
+function microJitter(){
+  if(pairs[activePair].loaded){
+    renderOB();
+    renderRecentTrades();
+  }
+}
+setInterval(microJitter, 1200);
+
+// ════════════════════════════════════════════
+// TICKER UI UPDATES
+// ════════════════════════════════════════════
+function updateAllTickersUI(){
+  Object.keys(pairs).forEach(sym => updateTickerUI(sym));
+}
+
+function updateTickerUI(sym){
+  const p = pairs[sym];
+  if(!p.price) return;
+  const s = sym.toLowerCase();
+  const cls = p.change >= 0 ? 'up' : 'dn';
+  const chgStr = (p.change >= 0 ? '+' : '') + p.change.toFixed(2) + '%';
+  const set = (id, v, c) => { const e = document.getElementById(id); if(e){e.textContent=v; if(c) e.className=c;} };
+  set('t-'+s+'-p', fmtP(sym,p.price), 'pr '+cls);
+  set('t-'+s+'-c', chgStr, 'chg '+cls);
+  set('wl-'+s+'-p', fmtP(sym,p.price), 'wl-pr '+cls);
+  set('wl-'+s+'-c', chgStr, 'wl-chg '+cls);
+}
+
+function updateChartHeader(){
+  const p = pairs[activePair];
+  if(!p.price) return;
+  const cls = p.change >= 0 ? 'up' : 'dn';
+  document.getElementById('ch-price').textContent = fmtP(activePair, p.price);
+  document.getElementById('ch-price').className = 'cur-price ' + cls;
+  document.getElementById('ch-badge').textContent = (p.change>=0?'+':'')+p.change.toFixed(2)+'%';
+  document.getElementById('ch-badge').className = 'price-chg-badge ' + cls;
+  // OHLC estimates
+  const base = p.price;
+  document.getElementById('ch-o').textContent = fmtP(activePair,base*(0.994+Math.random()*.006)).replace('£','');
+  document.getElementById('ch-h').textContent = fmtP(activePair,base*(1.005+Math.random()*.01)).replace('£','');
+  document.getElementById('ch-l').textContent = fmtP(activePair,base*(0.985-Math.random()*.01)).replace('£','');
+  document.getElementById('ch-v').textContent = (Math.random()*2000+500).toFixed(0)+' '+activePair;
+}
+
+// ════════════════════════════════════════════
+// LOAD USER INTO UI
+// ════════════════════════════════════════════
+function loadUserUI(){
+  if(!USER) return;
+  const f=(USER.firstName||'').trim(), l=(USER.lastName||'').trim();
+  const name=(f+' '+l).trim()||(USER.email?USER.email.split('@')[0]:'Account Holder');
+  const initials=((f[0]||'')+(l[0]||'')).toUpperCase()||USER.email?.[0]?.toUpperCase()||'?';
+  document.getElementById('topbar-avatar').textContent=initials;
+  document.getElementById('ts-name').textContent=f||USER.email?.split('@')[0]||'—';
+  document.getElementById('acct-name-strip').textContent=name;
+  document.getElementById('prof-initials').textContent=initials;
+  document.getElementById('prof-name').textContent=name;
+  document.getElementById('prof-id-txt').textContent=(USER.id||'')+(USER.joined?' · Joined '+USER.joined:'');
+  document.getElementById('prof-acct-id').textContent=USER.id||'—';
+  document.getElementById('prof-email-disp').textContent=USER.email||'—';
+  document.getElementById('prof-country-disp').textContent=USER.country||'—';
+  document.getElementById('prof-joined').textContent=USER.joined||'—';
+  document.getElementById('set-acct-id').textContent=USER.id||'—';
+  document.getElementById('pf-first').value=USER.firstName||'';
+  document.getElementById('pf-last').value=USER.lastName||'';
+  document.getElementById('pf-email').value=USER.email||'';
+  document.getElementById('pf-phone').value=USER.phone||'';
+  const cs=document.getElementById('pf-country');
+  for(let i=0;i<cs.options.length;i++) if(cs.options[i].text===(USER.country||'')) cs.selectedIndex=i;
+  updateBalanceUI();
+  renderSavedAddrs();
+}
+
+function updateBalanceUI(){
+  const bal=USER.balances||{BTC:0,ETH:0,SOL:0,XRP:0,LINK:0,GBP:0};
+  const bv=bal.BTC*pairs.BTC.price, ev=bal.ETH*pairs.ETH.price, sv=bal.SOL*pairs.SOL.price;
+  const xv=bal.XRP*pairs.XRP.price, lv=(bal.LINK||0)*pairs.LINK.price;
+  const tot=bv+ev+sv+xv+lv+(bal.GBP||0);
+  const s=id=>document.getElementById(id);
+  // balance strip
+  s('bs-btc-qty').textContent=bal.BTC||0;
+  s('bs-eth-qty').textContent=bal.ETH||0;
+  s('bs-sol-qty').textContent=bal.SOL||0;
+  s('bs-xrp-qty').textContent=bal.XRP||0;
+  s('bs-link-qty').textContent=bal.LINK||0;
+  s('bs-gbp-qty').textContent=fmt2(bal.GBP||0);
+  s('bs-btc-val').textContent=bv>0?'≈ '+fmt2(bv):'≈ £0.00';
+  s('bs-eth-val').textContent=ev>0?'≈ '+fmt2(ev):'≈ £0.00';
+  s('bs-sol-val').textContent=sv>0?'≈ '+fmt2(sv):'≈ £0.00';
+  s('bs-xrp-val').textContent=xv>0?'≈ '+fmt2(xv):'≈ £0.00';
+  s('bs-link-val').textContent=lv>0?'≈ '+fmt2(lv):'≈ £0.00';
+  // topbar portfolio
+  s('ts-port').textContent=fmt2(tot);
+  // wallet page
+  s('w-btc-qty').textContent=bal.BTC||0; s('w-btc-val').textContent=bv>0?'≈ '+fmt2(bv):'≈ £0.00';
+  s('w-eth-qty').textContent=bal.ETH||0; s('w-eth-val').textContent=ev>0?'≈ '+fmt2(ev):'≈ £0.00';
+  s('w-sol-qty').textContent=bal.SOL||0; s('w-sol-val').textContent=sv>0?'≈ '+fmt2(sv):'≈ £0.00';
+  s('w-xrp-qty').textContent=bal.XRP||0; s('w-xrp-val').textContent=xv>0?'≈ '+fmt2(xv):'≈ £0.00';
+  s('w-link-qty').textContent=bal.LINK||0; s('w-link-val').textContent=lv>0?'≈ '+fmt2(lv):'≈ £0.00';
+  s('w-gbp-qty').textContent=fmt2(bal.GBP||0);
+  s('w-total').textContent=fmt2(tot);
+  // portfolio page
+  s('port-total').textContent=fmt2(tot);
+  // profile
+  s('prof-port-val').textContent=fmt2(tot);
+  s('prof-total-val').textContent=fmt2(tot);
+  s('prof-btc-row').textContent=(bal.BTC||0)+' BTC';
+  s('prof-eth-row').textContent=(bal.ETH||0)+' ETH';
+  s('prof-sol-row').textContent=(bal.SOL||0)+' SOL';
+  s('prof-xrp-row').textContent=(bal.XRP||0)+' XRP';
+  s('prof-link-row').textContent=(bal.LINK||0)+' LINK';
+  s('prof-gbp-row').textContent=fmt2(bal.GBP||0);
+  renderHoldings(bal,bv,ev,sv,xv,lv);
+}
+
+function renderHoldings(bal,bv,ev,sv,xv,lv){
+  const body=document.getElementById('holdings-body');if(!body)return;
+  const rows=[
+    {sym:'BTC',qty:bal.BTC||0,price:pairs.BTC.price,val:bv,chg:pairs.BTC.change},
+    {sym:'ETH',qty:bal.ETH||0,price:pairs.ETH.price,val:ev,chg:pairs.ETH.change},
+    {sym:'SOL',qty:bal.SOL||0,price:pairs.SOL.price,val:sv,chg:pairs.SOL.change},
+    {sym:'XRP',qty:bal.XRP||0,price:pairs.XRP.price,val:xv,chg:pairs.XRP.change},
+    {sym:'LINK',qty:bal.LINK||0,price:pairs.LINK.price,val:lv,chg:pairs.LINK.change},
+  ];
+  body.innerHTML=rows.map(r=>`<tr><td><strong>${r.sym}</strong></td><td style="font-family:var(--mono)">${r.qty}</td><td>${fmtP(r.sym,r.price)}</td><td>${fmt2(r.val)}</td><td class="${r.chg>=0?'up':'dn'}">${r.chg>=0?'+':''}${r.chg.toFixed(2)}%</td></tr>`).join('')
+    +`<tr><td><strong>GBP</strong></td><td style="font-family:var(--mono)">${(bal.GBP||0).toFixed(2)}</td><td>£1.00</td><td>${fmt2(bal.GBP||0)}</td><td>—</td></tr>`;
+}
+
+// ════════════════════════════════════════════
+// PROFILE SAVE
+// ════════════════════════════════════════════
+function previewName(){
+  const f=document.getElementById('pf-first').value.trim();
+  const l=document.getElementById('pf-last').value.trim();
+  const name=(f+' '+l).trim()||'Account Holder';
+  const initials=((f[0]||'')+(l[0]||'')).toUpperCase()||'?';
+  document.getElementById('prof-name').textContent=name;
+  document.getElementById('prof-initials').textContent=initials;
+  document.getElementById('topbar-avatar').textContent=initials;
+  document.getElementById('ts-name').textContent=f||'—';
+}
+
+function saveProfile(){
+  USER.firstName=document.getElementById('pf-first').value.trim();
+  USER.lastName=document.getElementById('pf-last').value.trim();
+  USER.email=document.getElementById('pf-email').value.trim();
+  USER.phone=document.getElementById('pf-phone').value.trim();
+  USER.country=document.getElementById('pf-country').value;
+  persistUser(); loadUserUI();
+  const fb=document.getElementById('prof-fb');
+  fb.textContent='Profile saved successfully.';
+  setTimeout(()=>{fb.textContent='';},3500);
+  notify('Profile updated','success');
+}
+
+function saveWalletAddr(){
+  const net=document.getElementById('new-addr-net').value;
+  const addr=document.getElementById('new-addr-val').value.trim();
+  if(!addr){notify('Enter an address','error');return;}
+  const rxKey = net==='link'?'eth':net; // LINK uses ETH addresses
+  if(!addrRx[rxKey]?.test(addr)){notify('Invalid '+net.toUpperCase()+' address','error');return;}
+  if(!USER.walletAddrs) USER.walletAddrs=[];
+  if(USER.walletAddrs.find(a=>a.addr===addr)){notify('Already saved','info');return;}
+  USER.walletAddrs.push({net,addr});
+  document.getElementById('new-addr-val').value='';
+  persistUser(); renderSavedAddrs();
+  notify(net.toUpperCase()+' address saved','success');
+}
+
+function renderSavedAddrs(){
+  const el=document.getElementById('saved-addrs');if(!el)return;
+  const addrs=USER.walletAddrs||[];
+  el.innerHTML=addrs.length?addrs.map((a,i)=>`
+    <div style="display:flex;align-items:center;gap:5px;padding:4px 0;border-bottom:1px solid var(--border)">
+      <span style="font-family:var(--sans);font-weight:700;font-size:10px;color:var(--accent);min-width:30px">${a.net.toUpperCase()}</span>
+      <span style="font-family:var(--mono);font-size:9px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.addr}</span>
+      <button onclick="copyText('${a.addr}')" style="background:none;border:none;color:var(--accent);cursor:pointer;font-size:10px;padding:1px 5px">copy</button>
+      <button onclick="removeAddr(${i})" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:12px;line-height:1;padding:1px 4px">×</button>
+    </div>`).join(''):'<div style="font-size:10px;color:var(--muted);padding:4px 0">No saved addresses</div>';
+}
+
+function removeAddr(i){ USER.walletAddrs.splice(i,1); persistUser(); renderSavedAddrs(); }
+function copyText(t){ navigator.clipboard.writeText(t).then(()=>notify('Copied','info')); }
+
+// ════════════════════════════════════════════
+// EXPORT
+// ════════════════════════════════════════════
+function exportFile(){
+  const html=document.documentElement.outerHTML;
+  const userData=JSON.stringify(USER);
+  const updated=html.replace(
+    /let USER = getSession\(\);[\s\S]*?if\(!USER\)\{ window\.location\.href='index\.html'; \}/,
+    `let USER = ${userData};\nif(!USER){ window.location.href='index.html'; }`
+  );
+  const blob=new Blob([updated],{type:'text/html'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=((USER.firstName||'My')+'_NexusTrade_Portfolio.html').replace(/\s+/g,'_');
+  a.click();
+  notify('Portfolio file exported','success');
+}
+
+// ════════════════════════════════════════════
+// BLOCK INACTIVE TRANSACTIONS
+// ════════════════════════════════════════════
+function blockTx(){ document.getElementById('inactive-modal').classList.add('open'); }
+
+// ════════════════════════════════════════════
+// PAGES & NAV
+// ════════════════════════════════════════════
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach((b,i)=>{b.classList.toggle('active',['trade','portfolio','wallet','profile','settings'][i]===p);});
+  if(p==='portfolio'&&!portChart) initPortChart();
+}
+
+// ════════════════════════════════════════════
+// CLOCK
+// ════════════════════════════════════════════
+function updateClock(){ document.getElementById('clock').textContent=new Date().toUTCString().replace(/.*(\d{2}:\d{2}:\d{2}).*/,'$1')+' UTC'; }
+updateClock(); setInterval(updateClock,1000);
+
+// ════════════════════════════════════════════
+// CHARTS
+// ════════════════════════════════════════════
+function genChartData(sym){
+  const p=pairs[sym]; let price=p.price*(0.96+Math.random()*.02);
+  const labels=[],prices=[];
+  for(let i=48;i>=0;i--){
+    const d=new Date();d.setHours(d.getHours()-i);
+    labels.push(d.getHours()+':00');
+    price+=(Math.random()-.47)*(p.price*.004);
+    price=Math.max(p.price*.88,Math.min(p.price*1.12,price));
+    prices.push(+price.toFixed(p.dec));
+  }
+  return{labels,prices};
+}
+
+function initPriceChart(){
+  if(!chartData[activePair]) chartData[activePair]=genChartData(activePair);
+  const d=chartData[activePair];
+  if(priceChart) priceChart.destroy();
+  priceChart=new Chart(document.getElementById('priceChart'),{
+    type:'line',
+    data:{labels:d.labels,datasets:[{label:activePair+'/GBP',data:d.prices,borderColor:'#2f7df7',borderWidth:1.5,pointRadius:0,tension:.3,fill:true,backgroundColor:'rgba(47,125,247,0.06)'}]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:0},
+      plugins:{legend:{display:false},tooltip:{mode:'index',intersect:false,backgroundColor:'#151e2e',borderColor:'#1a2538',borderWidth:1,callbacks:{label:ctx=>' £'+ctx.raw.toLocaleString('en-GB',{minimumFractionDigits:2})}}},
+      scales:{x:{ticks:{color:'#4d6480',font:{size:9,family:'JetBrains Mono'},maxTicksLimit:8},grid:{color:'#1a2538'}},y:{ticks:{color:'#4d6480',font:{size:9,family:'JetBrains Mono'},callback:v=>'£'+v.toLocaleString()},grid:{color:'#1a2538'}}},
+      interaction:{mode:'index',intersect:false}
+    }
+  });
+}
+
+function initPortChart(){
+  const labels=[],data=[];
+  for(let i=30;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);labels.push(d.toLocaleDateString('en-GB',{day:'numeric',month:'short'}));data.push(0);}
+  portChart=new Chart(document.getElementById('portfolioChart'),{
+    type:'line',
+    data:{labels,datasets:[{label:'Equity',data,borderColor:'#3fb950',borderWidth:1.5,pointRadius:0,tension:.3,fill:true,backgroundColor:'rgba(63,185,80,0.07)'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#4d6480',font:{size:9},maxTicksLimit:6},grid:{color:'#1a2538'}},y:{ticks:{color:'#4d6480',font:{size:9},callback:v=>'£'+v.toLocaleString()},grid:{color:'#1a2538'}}},animation:{duration:0}}
+  });
+}
+
+function selectPair(sym){
+  activePair=sym;
+  document.querySelectorAll('.pair-ticker,.wl-row').forEach(el=>el.classList.remove('active'));
+  const tickEl=document.getElementById('tick-'+sym.toLowerCase());
+  const wlEl=document.getElementById('wl-'+sym.toLowerCase());
+  if(tickEl) tickEl.classList.add('active');
+  if(wlEl) wlEl.classList.add('active');
+  document.getElementById('ch-pair').textContent=sym+'/GBP';
+  document.getElementById('rp-pair').textContent=sym+'/GBP';
+  document.getElementById('o-qty-sfx').textContent=sym;
+  updateChartHeader(); setOrderDefaults(); initPriceChart();
+}
+
+// ════════════════════════════════════════════
+// ORDER BOOK (simulated depth, real mid-price)
+// ════════════════════════════════════════════
+function renderOB(){
+  const p=pairs[activePair].price;
+  if(!p) return;
+  const asks=[],bids=[];
+  for(let i=0;i<8;i++){
+    asks.push({p:(p+5+i*(6+Math.random()*12)).toFixed(pairs[activePair].dec),s:(Math.random()*2+.02).toFixed(3)});
+    bids.push({p:(p-i*(6+Math.random()*12)).toFixed(pairs[activePair].dec),s:(Math.random()*2+.02).toFixed(3)});
+  }
+  const ta=asks.reduce((a,r)=>{a.push(((a[a.length-1]||0)+ +r.s).toFixed(3));return a;},[]);
+  const tb=bids.reduce((a,r)=>{a.push(((a[a.length-1]||0)+ +r.s).toFixed(3));return a;},[]);
+  const mx=Math.max(+ta[ta.length-1],+tb[tb.length-1]);
+  document.getElementById('ob-asks').innerHTML=asks.slice().reverse().map((r,i)=>{const ti=asks.length-1-i;return`<div class="ob-row dn"><div class="ob-bar ask" style="width:${(+ta[ti]/mx*100).toFixed(0)}%"></div><span style="color:var(--red)">${(+r.p).toLocaleString('en-GB',{minimumFractionDigits:2})}</span><span style="color:var(--muted)">${r.s}</span><span style="color:var(--muted)">${ta[ti]}</span></div>`;}).join('');
+  document.getElementById('ob-bids').innerHTML=bids.map((r,i)=>`<div class="ob-row up"><div class="ob-bar bid" style="width:${(+tb[i]/mx*100).toFixed(0)}%"></div><span style="color:var(--green)">${(+r.p).toLocaleString('en-GB',{minimumFractionDigits:2})}</span><span style="color:var(--muted)">${r.s}</span><span style="color:var(--muted)">${tb[i]}</span></div>`).join('');
+  const sprd=(+asks[0].p-+bids[0].p).toFixed(2);
+  document.getElementById('ob-spread').textContent=`Spread: £${sprd} · ${(sprd/p*100).toFixed(3)}%`;
+}
+
+function renderRecentTrades(){
+  const p=pairs[activePair].price;
+  if(!p) return;
+  if(Math.random()>.4){
+    const side=Math.random()>.5?'buy':'sell';
+    recentTrades.unshift({side,pr:(p+(Math.random()-.5)*8).toFixed(pairs[activePair].dec),sz:(Math.random()*1.2+.01).toFixed(3),time:new Date().toTimeString().slice(0,8)});
+    if(recentTrades.length>20) recentTrades.pop();
+  }
+  document.getElementById('recent-trades').innerHTML=recentTrades.slice(0,14).map(t=>`<div class="ob-row"><span style="color:${t.side==='buy'?'var(--green)':'var(--red)'}">${(+t.pr).toLocaleString('en-GB',{minimumFractionDigits:2})}</span><span style="color:var(--muted)">${t.sz}</span><span style="color:var(--muted)">${t.time}</span></div>`).join('');
+}
+
+// ════════════════════════════════════════════
+// ORDER FORM
+// ════════════════════════════════════════════
+function setOrderDefaults(){
+  const p=pairs[activePair].price||1;
+  document.getElementById('o-price').value=p.toFixed(2);
+  document.getElementById('o-sl').value=(p*.968).toFixed(2);
+  document.getElementById('o-tp').value=(p*1.054).toFixed(2);
+  calcOrder();
+}
+function setOrderSide(side){
+  orderSide=side;
+  document.getElementById('ot-buy').className='otab buy'+(side==='buy'?' active':'');
+  document.getElementById('ot-sell').className='otab sell'+(side==='sell'?' active':'');
+  const btn=document.getElementById('submit-order');
+  btn.className=side==='buy'?'sub-buy':'sub-sell';
+  btn.textContent=side==='buy'?'Place Buy Order':'Place Sell Order';
+}
+function setOrderType(el,type){ orderType=type; document.querySelectorAll('.ttab').forEach(b=>b.classList.remove('active')); el.classList.add('active'); }
+function calcOrder(){
+  const qty=parseFloat(document.getElementById('o-qty').value)||0;
+  const price=parseFloat(document.getElementById('o-price').value)||pairs[activePair].price||0;
+  const sl=parseFloat(document.getElementById('o-sl').value)||0;
+  const tp=parseFloat(document.getElementById('o-tp').value)||0;
+  const cost=qty*price,fee=cost*.001,risk=sl>0?Math.abs(price-sl)*qty:0,reward=tp>0?Math.abs(tp-price)*qty:0,rr=risk>0&&reward>0?(reward/risk).toFixed(2):'—';
+  const s=id=>document.getElementById(id);
+  s('o-cost').textContent=cost>0?fmt2(cost):'—';
+  s('o-fee').textContent=fee>0?'£'+fee.toFixed(2):'—';
+  s('o-rr').textContent=rr!=='—'?'1 : '+rr:'—';
+}
+
+function showBtab(id){
+  document.querySelectorAll('.btab,.btab-content').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.btab').forEach((b,i)=>{if(['orders','trades','positions'][i]===id)b.classList.add('active');});
+  document.getElementById('btab-'+id).classList.add('active');
+}
+
+document.getElementById('open-orders-body').innerHTML=`<tr><td colspan="9" style="padding:10px;color:var(--muted);text-align:center;font-size:11px">No open orders</td></tr>`;
+document.getElementById('trade-history-body').innerHTML=`<tr><td colspan="7" style="padding:10px;color:var(--muted);text-align:center;font-size:11px">No trade history</td></tr>`;
+document.getElementById('positions-body').innerHTML=`<tr><td colspan="8" style="padding:10px;color:var(--muted);text-align:center;font-size:11px">No open positions</td></tr>`;
+
+// ════════════════════════════════════════════
+// WALLET
+// ════════════════════════════════════════════
+let wAddrValid=false;
+function setWTab(t){
+  document.getElementById('w-stab-send').className='stab2 send'+(t==='send'?' active':'');
+  document.getElementById('w-stab-recv').className='stab2 recv'+(t==='recv'?' active':'');
+  document.getElementById('w-send-panel').style.display=t==='send'?'block':'none';
+  document.getElementById('w-recv-panel').style.display=t==='recv'?'block':'none';
+  if(t==='recv') wUpdateRecv();
+}
+function wNetChange(){ document.getElementById('w-addr').value='';document.getElementById('w-addr').className='form-inp';wAddrValid=false;document.getElementById('w-addr-hint').textContent='Enter destination address';document.getElementById('w-addr-hint').style.color='var(--muted)';document.getElementById('w-fee').textContent='—';document.getElementById('w-eta').textContent='—'; }
+function wValidateAddr(){
+  const netRaw=document.getElementById('w-net-sel').value;
+  const rxKey=netRaw==='link'?'eth':netRaw;
+  const val=document.getElementById('w-addr').value.trim();
+  const hint=document.getElementById('w-addr-hint'),inp=document.getElementById('w-addr');
+  if(!val){inp.className='form-inp';hint.textContent='Enter destination address';hint.style.color='var(--muted)';wAddrValid=false;}
+  else if(addrRx[rxKey]?.test(val)){inp.className='form-inp valid';hint.textContent='Valid '+netRaw.toUpperCase()+' address';hint.style.color='var(--green)';wAddrValid=true;}
+  else{inp.className='form-inp invalid';hint.textContent='Invalid address for '+netRaw.toUpperCase();hint.style.color='var(--red)';wAddrValid=false;}
+  wCalcFee();
+}
+function wCalcFee(){const net=document.getElementById('w-net-sel').value,info=feeInfo[net];document.getElementById('w-fee').textContent=info.fee;document.getElementById('w-eta').textContent=info.eta;}
+function wSetMax(){const net=document.getElementById('w-net-sel').value;const m={btc:USER.balances?.BTC||0,eth:USER.balances?.ETH||0,sol:USER.balances?.SOL||0,xrp:USER.balances?.XRP||0,link:USER.balances?.LINK||0};document.getElementById('w-amt').value=m[net]||0;wCalcFee();}
+function wUpdateRecv(){const net=document.getElementById('w-recv-net').value;document.getElementById('w-recv-addr').textContent=myAddrs[net];document.getElementById('w-recv-warn').textContent=feeInfo[net].warn;drawQR(myAddrs[net]);}
+function drawQR(text){const c=document.getElementById('qr-c');if(!c)return;const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,100,100);const size=8,cells=11,off=(100-cells*size)/2;ctx.fillStyle='#060910';for(let r=0;r<cells;r++)for(let col=0;col<cells;col++){const h=(text.charCodeAt((r*cells+col)%text.length)+r*7+col*13)%3;if(h!==1)ctx.fillRect(off+col*size,off+r*size,size-1,size-1);}[[0,0],[8,0],[0,8]].forEach(([cx,cy])=>{ctx.strokeStyle='#060910';ctx.lineWidth=2;ctx.strokeRect(off+cx*size-1,off+cy*size-1,size*3+2,size*3+2);ctx.fillStyle='#060910';ctx.fillRect(off+cx*size+size*.7,off+cy*size+size*.7,size*1.6,size*1.6);});}
+function wCopyAddr(){const addr=document.getElementById('w-recv-addr').textContent;navigator.clipboard.writeText(addr).then(()=>{const btn=document.querySelector('.copy-btn2');btn.textContent='Copied!';btn.style.color='var(--green)';setTimeout(()=>{btn.textContent='Copy address';btn.style.color='var(--accent)';},2000);notify('Address copied','info');});}
+
+// ════════════════════════════════════════════
+// ALERTS
+// ════════════════════════════════════════════
+function addAlert(){const pair=document.getElementById('ap').value,dir=document.getElementById('ad').value,price=parseFloat(document.getElementById('aprice').value);if(!price||price<=0){notify('Enter a valid price','error');return;}alerts.push({id:Date.now(),pair,dir,price,triggered:false});document.getElementById('aprice').value='';renderAlerts();notify(`Alert: ${pair} ${dir} £${price.toLocaleString()}`,'info');}
+function renderAlerts(){document.getElementById('alerts-list').innerHTML=alerts.map(a=>`<div class="alert-row"><span style="color:${a.triggered?'var(--amber)':'var(--text)'}">${a.pair} ${a.dir} £${a.price.toLocaleString()}</span><span class="del" onclick="removeAlert(${a.id})">×</span></div>`).join('')||'<div style="padding:5px 12px;font-size:10px;color:var(--muted)">No active alerts</div>';}
+function removeAlert(id){alerts=alerts.filter(a=>a.id!==id);renderAlerts();}
+function checkAlerts(){alerts.forEach(a=>{if(a.triggered)return;const cur=pairs[a.pair]?.price;if(!cur)return;if((a.dir==='above'&&cur>=a.price)||(a.dir==='below'&&cur<=a.price)){a.triggered=true;notify(`ALERT: ${a.pair} hit £${a.price.toLocaleString()}`,'warning');renderAlerts();}});}
+
+// ════════════════════════════════════════════
+// NOTIFICATIONS
+// ════════════════════════════════════════════
+function notify(msg,type='info'){const c=document.getElementById('notifs');const el=document.createElement('div');el.className='notif '+type;el.innerHTML=`<div style="font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:1px">${type}</div><div>${msg}</div>`;c.appendChild(el);setTimeout(()=>{el.style.opacity='0';el.style.transition='opacity .3s';setTimeout(()=>el.remove(),300);},3500);}
+
+// TF BUTTONS
+document.querySelectorAll('.tf-btn').forEach(b=>{b.addEventListener('click',()=>{document.querySelectorAll('.tf-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');chartData[activePair]=null;initPriceChart();});});
+
+// BOOT
+loadUserUI();
+setOrderDefaults();
+initPriceChart();
+renderOB();
+renderRecentTrades();
+renderAlerts();
+wUpdateRecv();
+</script>
+</body>
+</html>
